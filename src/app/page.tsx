@@ -40,7 +40,8 @@ const fadeUp = {
 
 export default function Home() {
   const { theme, metrics, projects, team, events, gallery } = clubData;
-  const [leadProject, ...secondaryProjects] = projects;
+  const [leadProject, ...restProjects] = projects;
+  const secondaryProjects = restProjects.slice(0, 2);
 
   return (
     <main className="flex flex-col">

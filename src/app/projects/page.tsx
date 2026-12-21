@@ -1,6 +1,7 @@
 // src/app/projects/page.tsx
 "use client";
 import { useState } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { clubData } from '@/data/clubData';
@@ -128,7 +129,7 @@ export default function ProjectsPage() {
                   <X size={18} />
                 </button>
               </div>
-              <div className="p-7 space-y-3">
+              <div className="p-7 space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-primaryAccent">
                     {selected.category}
@@ -137,6 +138,24 @@ export default function ProjectsPage() {
                 </div>
                 <h2 className="font-display font-bold text-2xl text-primaryText">{selected.title}</h2>
                 <p className="text-secondaryText leading-relaxed">{selected.description}</p>
+                {selected.images && selected.images.length > 1 && (
+                  <div className="grid grid-cols-3 gap-2.5 pt-2">
+                    {selected.images.slice(1).map((imgSrc) => (
+                      <div
+                        key={imgSrc}
+                        className="relative aspect-[4/3] rounded-xl overflow-hidden border border-subtle bg-secondarySurface"
+                      >
+                        <Image
+                          src={imgSrc}
+                          alt={selected.title}
+                          fill
+                          sizes="160px"
+                          className="object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </motion.div>
           </motion.div>

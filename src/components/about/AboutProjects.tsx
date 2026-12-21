@@ -32,7 +32,8 @@ const featuredProjects: FeaturedProject[] = [
     category: 'Community Welfare',
     year: 'Animal Welfare',
     description: 'Street dog welfare initiative, including neon collaring.',
-    photoLabel: 'Hope on Streets · Photo Pending',
+    photoLabel: 'Hope on Streets',
+    image: '/images/Projects/Hope_on_Streets/IMG_2808.JPG',
   },
   {
     id: 'mahotsav',
@@ -40,7 +41,8 @@ const featuredProjects: FeaturedProject[] = [
     category: 'Club Service · Collaboration',
     year: 'With Magical Vibes',
     description: 'A club event organised by RCTE in collaboration with Magical Vibes.',
-    photoLabel: 'Mahotsav 5.0 · Photo Pending',
+    photoLabel: 'Mahotsav 5.0',
+    image: '/images/Projects/Mahotsav5.0/IMG_1139.JPG',
   },
   {
     id: 'beast-cup',
@@ -48,7 +50,8 @@ const featuredProjects: FeaturedProject[] = [
     category: 'Sports & Fellowship',
     year: 'Flagship Tournament',
     description: 'Sports initiative encouraging sportsmanship and fellowship.',
-    photoLabel: 'Beast Cup 5.0 · Photo Pending',
+    photoLabel: 'Beast Cup 5.0',
+    image: '/images/Projects/Beast_cup_5.0/IMG_9404.JPG',
   },
   {
     id: 'mizaaj-o-masti',
