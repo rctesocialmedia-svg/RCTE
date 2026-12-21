@@ -5,23 +5,24 @@ import { MessageSquare } from 'lucide-react';
 import { clubData } from '@/data/clubData';
 
 export default function FloatingWhatsAppFAB() {
-  const [href, setHref] = useState<string>('');
+  const [href, setHref] = useState<string>('/contact');
 
   useEffect(() => {
-    // The placeholder may be replaced later in clubData
-    setHref(clubData.social.whatsapp);
+    setHref(clubData.social.whatsapp || '/contact');
   }, []);
+
+  const isExternal = href.startsWith('http');
 
   return (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-50 flex items-center gap-2 bg-cardSurface text-primaryText border border-subtle rounded-full px-4 py-2.5 shadow-lg hover:border-primaryAccent transition-colors"
+      target={isExternal ? '_blank' : undefined}
+      rel={isExternal ? 'noopener noreferrer' : undefined}
+      aria-label="Contact Rotaract Club of Thane East on WhatsApp"
+      title="WhatsApp RCTE"
+      className="fixed bottom-5 right-5 z-40 w-12 h-12 rounded-full flex items-center justify-center bg-cardSurface text-primaryText border border-subtle shadow-lg transition-all duration-200 hover:scale-105 hover:border-primaryAccent"
     >
       <MessageSquare className="text-[#25D366]" size={20} />
-      <span className="uppercase text-sm font-medium">WhatsApp</span>
     </a>
   );
 }
-

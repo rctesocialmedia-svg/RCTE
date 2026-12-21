@@ -46,10 +46,18 @@ export type TeamMember = {
   isPlaceholder?: boolean;
 };
 
+export type EventCategory =
+  | 'Fellowship'
+  | 'Sports'
+  | 'Community Service'
+  | 'Meetings'
+  | 'Cultural';
+
 export type Event = {
   title: string;
   date: string; // ISO date string when confirmed, or "TBD"
   displayDate?: string;
+  category?: EventCategory;
   description: string;
   image?: string;
   isPlaceholder?: boolean;
@@ -316,24 +324,20 @@ export const clubData = {
 
   events: [
     {
-      title: "Twin Club Citation (Vlog Festival), OCV & Secret Santa",
+      title: " Official Club Visit & Secret Santa",
       date: "2026-12-25",
       displayDate: "25 December 2026",
+      category: "Fellowship",
       description:
-        "Twin Club Citation vlog festival alongside Official Club Visit (OCV) and Secret Santa fellowship.",
+        "Official Club Visit (OCV) and Secret Santa fellowship.",
       isPlaceholder: false,
     },
-    {
-      title: "CD",
-      date: "2026-12-26",
-      displayDate: "26 December 2026",
-      description: "Upcoming RCTE initiative scheduled for 26 December.",
-      isPlaceholder: false,
-    },
+
     {
       title: "Neon Pickleball",
       date: "2026-12-27",
       displayDate: "27 December 2026",
+      category: "Sports",
       description: "Upcoming sports & fellowship event — Neon Pickleball.",
       isPlaceholder: false,
     },
@@ -341,6 +345,7 @@ export const clubData = {
       title: "GBM",
       date: "2027-01-02",
       displayDate: "2 January 2027",
+      category: "Meetings",
       description: "General Body Meeting (GBM) for Rotaract Club of Thane East.",
       isPlaceholder: false,
     },
@@ -348,6 +353,7 @@ export const clubData = {
       title: "Super Striker",
       date: "2027-01-03",
       displayDate: "3 / 17 January 2027",
+      category: "Sports",
       description: "Upcoming sports initiative — Super Striker.",
       isPlaceholder: false,
     },
@@ -355,6 +361,7 @@ export const clubData = {
       title: "Tchoukball",
       date: "2027-01-09",
       displayDate: "9 January 2027",
+      category: "Sports",
       description: "Upcoming sports event — Tchoukball.",
       isPlaceholder: false,
     },
@@ -362,6 +369,7 @@ export const clubData = {
       title: "Tote Bag",
       date: "2027-01-10",
       displayDate: "10 January 2027",
+      category: "Community Service",
       description: "Upcoming RCTE project — Tote Bag.",
       isPlaceholder: false,
     },
@@ -369,6 +377,7 @@ export const clubData = {
       title: "Prom",
       date: "2027-01-23",
       displayDate: "23 January 2027",
+      category: "Fellowship",
       description: "Upcoming club fellowship night — Prom.",
       isPlaceholder: false,
     },
@@ -376,6 +385,7 @@ export const clubData = {
       title: "Open Mic",
       date: "2027-01-31",
       displayDate: "31 January 2027",
+      category: "Cultural",
       description: "Upcoming cultural & fellowship evening — Open Mic.",
       isPlaceholder: false,
     },
@@ -383,6 +393,7 @@ export const clubData = {
       title: "Valorant",
       date: "2027-02-07",
       displayDate: "7 February 2027",
+      category: "Sports",
       description: "Upcoming e-sports tournament — Valorant.",
       isPlaceholder: false,
     },

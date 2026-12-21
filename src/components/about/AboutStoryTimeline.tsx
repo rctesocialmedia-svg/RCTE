@@ -1,230 +1,210 @@
 // src/components/about/AboutStoryTimeline.tsx
 "use client";
-import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
-import { MaskedText } from './MotionPrimitives';
-import EditorialPlaceholder from '@/components/EditorialPlaceholder';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ChevronDown } from 'lucide-react';
+import { clubData } from '@/data/clubData';
 
-export type StoryMilestone = {
+gsap.registerPlugin(ScrollTrigger);
+
+type Milestone = {
   year: string;
   tag: string;
   title: string;
-  description: string;
-  photoLabel: string;
-  image?: string;
+  summary: string;
+  detail: string;
+  image: string;
+  imageAlt: string;
 };
 
-// Editable historical milestones
-export const storyMilestones: StoryMilestone[] = [
+const milestones: Milestone[] = [
   {
     year: '2017',
-    tag: 'Chapter 01 · Charter Year',
-    title: 'The Beginning.',
-    description:
-      'Rotaract Club of Thane East was established in 2017 under the guidance of Rotary Club of Thane East in District 3142 — built on service and united by friendship.',
-    photoLabel: '2017 Charter Moment — Photo Pending',
+    tag: 'The Beginning',
+    title: 'Chartered in District 3142',
+    summary:
+      'Rotaract Club of Thane East was established in 2017 under the guidance of Rotary Club of Thane East.',
+    detail:
+      'Built on service and united by friendship, RCTE began as a platform for young individuals in Thane East to collaborate on civic initiatives and leadership development.',
+    image: '/images/Projects/community service/Mayechi/IMG_3521.JPG',
+    imageAlt: 'RCTE community service heritage',
   },
   {
     year: '2017–2026',
-    tag: 'Chapter 02 · Growth & Impact',
-    title: 'Growing Through Experiences.',
-    description:
-      'Over nearly a decade of community drives, sporting tournaments, cultural collaborations, and international fellowships, RCTE evolved into a vibrant hub for young changemakers.',
-    photoLabel: '2017–2026 Club Journey — Photo Pending',
+    tag: 'Growing Through Experiences',
+    title: 'Service, Sports & Cultural Identity',
+    summary:
+      'Years of grassroots drives, community outreach, sporting tournaments, and club fellowships.',
+    detail:
+      'Across multiple Rotary years, RCTE expanded its footprint through flagship properties such as Beast Cup, Shaam Shaandar, Mahotsav, and cross-club fellowship initiatives.',
+    image: '/images/Projects/Sports/Beast_cup_5.0/IMG_9404.JPG',
+    imageAlt: 'Beast Cup 5.0 sporting initiative',
   },
   {
-    year: '2026–27',
-    tag: 'Chapter 03 · Current Rotary Year',
-    title: 'A New Chapter.',
-    description:
-      'Entering RY 2026–27 with the theme YOLO — You Only Live Once: Don’t Just Live, Make It Count — turning bold ideas into lasting civic and fellowship experiences.',
-    photoLabel: 'RY 2026–27 Leadership — Core Team',
-    image: '/images/core/Maulik.jpg',
+    year: 'Jul–Nov 2026',
+    tag: 'Recent Initiatives',
+    title: 'On the Ground Across Thane',
+    summary:
+      'From Avenue Alley and Tree Plantation Drive in July to Garba Scene On and Aapli Pahat in the festive season.',
+    detail:
+      'Members delivered environmental drives, animal welfare initiatives like Project Hope on Streets, and vibrant cultural & club service gatherings.',
+    image: '/images/Projects/community service/Hope_on_Streets/IMG_2808.JPG',
+    imageAlt: 'Project Hope on Streets animal welfare drive',
+  },
+  {
+    year: 'RY 2026–27',
+    tag: 'Current Chapter',
+    title: `${clubData.theme.name} — ${clubData.theme.tagline}`,
+    summary:
+      'Stepping into 2026–27 with a renewed spirit of taking bold initiatives and making every moment count.',
+    detail:
+      'Led by the RY 2026–27 Core Team and Board of Directors, RCTE continues to connect young changemakers through community service, sports, PRM, and international fellowship.',
+    image: '/images/Projects/club service/aapli_pahat/IMG-20261108-WA0142.jpg',
+    imageAlt: 'RY 2026-27 RCTE team in action',
   },
 ];
 
 export default function AboutStoryTimeline() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end'],
-  });
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
 
-  const trackX = useTransform(scrollYProgress, [0, 1], ['0%', '-66.666%']);
-  const progressWidth = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.timeline-line-fill',
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          transformOrigin: 'top center',
+          scrollTrigger: {
+            trigger: '.timeline-track',
+            start: 'top 75%',
+            end: 'bottom 70%',
+            scrub: 0.6,
+          },
+        }
+      );
 
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    if (latest < 0.33) setActiveIndex(0);
-    else if (latest < 0.68) setActiveIndex(1);
-    else setActiveIndex(2);
-  });
+      gsap.utils.toArray<HTMLElement>('.timeline-item').forEach((item) => {
+        gsap.fromTo(
+          item,
+          { opacity: 0, y: 26 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: item,
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        );
+      });
+    }, sectionRef);
 
-  const scrollToMilestone = (index: number) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const docTop = window.scrollY + rect.top;
-    const scrollable = containerRef.current.offsetHeight - window.innerHeight;
-    const targetY = docTop + (scrollable * index) / (storyMilestones.length - 1);
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-  };
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section
-      id="our-story"
-      className="border-y border-subtle bg-primarySurface/50 scroll-mt-28"
+      id="our-journey"
+      ref={sectionRef}
+      className="border-t border-subtle bg-primaryCanvas scroll-mt-24"
     >
-      {/* Desktop Pinned Horizontal Timeline */}
-      <div ref={containerRef} className="hidden lg:block relative h-[220vh]">
-        <div className="sticky top-24 h-[calc(100vh-6rem)] max-w-7xl mx-auto px-8 flex flex-col justify-between py-10 overflow-hidden">
-          {/* Header Row */}
-          <div className="flex items-end justify-between gap-8">
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primaryAccent">
-                ESTABLISHED IN 2017 · BUILT ON SERVICE. UNITED BY FRIENDSHIP.
-              </span>
-              <MaskedText
-                as="h2"
-                className="font-bold text-4xl lg:text-[46px] text-primaryText leading-[1.08] tracking-[-0.02em] mt-2"
-              >
-                EVERY JOURNEY HAS A STORY.
-              </MaskedText>
-            </div>
+      <div className="max-w-7xl mx-auto px-6 sm:px-8 py-16 lg:py-24 space-y-12">
+        <div className="max-w-3xl space-y-3">
+          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primaryAccent">
+            Our Journey · Est. 2017
+          </span>
+          <h2 className="font-extrabold text-3xl sm:text-4xl lg:text-[46px] text-primaryText leading-[1.08] tracking-[-0.02em]">
+            EVERY MOVEMENT HAS A BEGINNING.
+          </h2>
+          <p className="text-secondaryText text-base sm:text-lg">
+            Click any milestone below to expand its story.
+          </p>
+        </div>
 
-            {/* Interactive Milestone Tabs */}
-            <div className="flex items-center gap-2">
-              {storyMilestones.map((m, idx) => (
-                <button
-                  key={m.year}
-                  type="button"
-                  onClick={() => scrollToMilestone(idx)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
-                    activeIndex === idx
-                      ? 'border-transparent'
-                      : 'border-subtle bg-cardSurface text-secondaryText hover:text-primaryText'
-                  }`}
-                  style={
-                    activeIndex === idx
-                      ? { backgroundColor: 'var(--color-cta-accent)', color: '#080D10' }
-                      : undefined
-                  }
-                >
-                  {m.year}
-                </button>
-              ))}
-            </div>
+        {/* Interactive Scroll-Drawn Vertical Timeline */}
+        <div className="timeline-track relative pl-7 sm:pl-10 space-y-10">
+          {/* Background track + animated fill line */}
+          <div aria-hidden="true" className="absolute left-2 sm:left-3 top-2 bottom-2 w-[2px] bg-subtle">
+            <div className="timeline-line-fill w-full h-full bg-primaryAccent" />
           </div>
 
-          {/* Horizontal Sliding Track */}
-          <div className="relative overflow-hidden my-auto py-6">
-            <motion.div
-              style={{ x: trackX }}
-              className="flex w-[300%]"
-            >
-              {storyMilestones.map((m, idx) => (
-                <div
-                  key={m.year}
-                  className={`w-1/3 pr-8 grid grid-cols-12 gap-10 items-center transition-opacity duration-300 ${
-                    activeIndex === idx ? 'opacity-100' : 'opacity-45'
+          {milestones.map((m, idx) => {
+            const isOpen = expandedIndex === idx;
+            return (
+              <article
+                key={m.year}
+                className="timeline-item relative rounded-2xl border border-subtle bg-cardSurface p-5 sm:p-7 transition-colors hover:border-primaryAccent/50"
+              >
+                {/* Node marker */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[27px] sm:-left-[35px] top-8 w-3.5 h-3.5 rounded-full border-2 border-primaryCanvas transition-colors ${
+                    isOpen ? 'bg-primaryAccent scale-110' : 'bg-secondarySurface'
                   }`}
-                >
-                  {/* Large Year Indicator & Story */}
-                  <div className="col-span-6 space-y-4">
-                    <span className="inline-block text-xs font-semibold uppercase tracking-[0.12em] text-primaryAccent">
-                      {m.tag}
-                    </span>
-                    <div className="font-extrabold text-7xl xl:text-8xl tracking-[-0.03em] text-primaryText leading-none">
-                      {m.year}
+                />
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                  <div className="lg:col-span-7 space-y-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="font-extrabold text-2xl sm:text-3xl text-primaryAccent tracking-tight">
+                        {m.year}
+                      </span>
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.12em] px-2.5 py-1 rounded-full border border-subtle bg-secondarySurface text-secondaryText">
+                        {m.tag}
+                      </span>
                     </div>
-                    <h3 className="font-bold text-2xl text-primaryText pt-1">{m.title}</h3>
-                    <p className="text-secondaryText text-base leading-relaxed max-w-lg">
-                      {m.description}
+
+                    <h3 className="font-bold text-xl sm:text-2xl text-primaryText">{m.title}</h3>
+                    <p className="text-secondaryText text-sm sm:text-base leading-relaxed">
+                      {m.summary}
                     </p>
+
+                    <button
+                      type="button"
+                      onClick={() => setExpandedIndex(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-primaryAccent pt-1"
+                    >
+                      {isOpen ? 'Hide details' : 'Read milestone'}
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <p className="text-primaryText/90 text-sm sm:text-base leading-relaxed pt-3 border-t border-subtle">
+                        {m.detail}
+                      </p>
+                    )}
                   </div>
 
-                  {/* Photographic Storytelling Frame */}
-                  <div className="col-span-6">
-                    <div className="rounded-2xl overflow-hidden border border-subtle bg-cardSurface">
-                      <EditorialPlaceholder
+                  <div className="lg:col-span-5">
+                    <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-subtle bg-secondarySurface">
+                      <Image
                         src={m.image}
-                        alt={m.title}
-                        label={m.photoLabel}
-                        aspectClass="aspect-[16/10]"
+                        alt={m.imageAlt}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 35vw"
+                        className="object-cover"
                       />
                     </div>
                   </div>
                 </div>
-              ))}
-            </motion.div>
-          </div>
-
-          {/* Animated Progress Line */}
-          <div className="space-y-2">
-            <div className="h-[2px] w-full bg-subtle overflow-hidden rounded-full">
-              <motion.div
-                style={{ width: progressWidth }}
-                className="h-full bg-primaryAccent"
-              />
-            </div>
-            <div className="flex justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-secondaryText">
-              <span>2017 · Inception</span>
-              <span>Scroll to travel through the chapters</span>
-              <span>2026–27 · YOLO</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Tablet & Mobile Vertical Timeline */}
-      <div className="lg:hidden max-w-4xl mx-auto px-6 sm:px-8 py-16 space-y-10">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primaryAccent">
-            ESTABLISHED IN 2017 · BUILT ON SERVICE. UNITED BY FRIENDSHIP.
-          </span>
-          <MaskedText
-            as="h2"
-            className="font-bold text-3xl sm:text-4xl text-primaryText leading-[1.1] tracking-[-0.02em] mt-2"
-          >
-            EVERY JOURNEY HAS A STORY.
-          </MaskedText>
-        </div>
-
-        <div className="relative pl-6 sm:pl-8 border-l-2 border-subtle space-y-12">
-          {storyMilestones.map((m, idx) => (
-            <motion.div
-              key={m.year}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: idx * 0.08 }}
-              className="relative space-y-4"
-            >
-              {/* Timeline dot */}
-              <span
-                aria-hidden="true"
-                className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3 h-3 rounded-full bg-primaryAccent ring-4 ring-primaryCanvas"
-              />
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-primaryAccent">
-                {m.tag}
-              </span>
-              <div className="font-extrabold text-4xl sm:text-5xl text-primaryText tracking-[-0.02em]">
-                {m.year}
-              </div>
-              <h3 className="font-bold text-xl text-primaryText">{m.title}</h3>
-              <p className="text-secondaryText text-sm sm:text-base leading-relaxed">
-                {m.description}
-              </p>
-              <div className="rounded-2xl overflow-hidden border border-subtle bg-cardSurface">
-                <EditorialPlaceholder
-                  src={m.image}
-                  alt={m.title}
-                  label={m.photoLabel}
-                  aspectClass="aspect-[16/10]"
-                />
-              </div>
-            </motion.div>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

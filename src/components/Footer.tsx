@@ -1,5 +1,6 @@
 // src/components/Footer.tsx
 import Link from 'next/link';
+import Image from 'next/image';
 import { clubData } from '@/data/clubData';
 import { Instagram, Linkedin, ArrowUpRight } from 'lucide-react';
 
@@ -24,17 +25,21 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-10">
           {/* Brand & Theme Column */}
           <div className="md:col-span-5 space-y-5">
-            <div className="flex items-center gap-3">
-              <svg
-                className="w-7 h-7 text-primaryAccent shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
-                <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" strokeWidth="2" />
-              </svg>
+            <div className="flex items-center gap-3.5">
+              <Image
+                src="/images/rotary.png"
+                alt="Rotaract Club of Thane East logo"
+                width={220}
+                height={88}
+                className="hidden dark:block h-11 w-auto object-contain shrink-0 select-none"
+              />
+              <Image
+                src="/images/rotary.png"
+                alt="Rotaract Club of Thane East logo"
+                width={220}
+                height={88}
+                className="block dark:hidden h-11 w-auto object-contain shrink-0 select-none"
+              />
               <div>
                 <p className="font-display font-bold text-lg text-primaryText leading-tight">
                   {clubData.clubName}

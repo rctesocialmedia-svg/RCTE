@@ -53,7 +53,7 @@ export default function Navbar() {
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
-    <header className="fixed top-6 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
+    <header className="sticky top-6 z-50 px-4 sm:px-6 mt-6 pointer-events-none">
       <div className="w-full max-w-[1320px] mx-auto pointer-events-auto">
         {/* Desktop & Tablet: 76px pill navbar */}
         <nav
