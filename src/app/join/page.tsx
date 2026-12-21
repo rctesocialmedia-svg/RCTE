@@ -26,6 +26,7 @@ function validatePhone(phone: string) {
 
 export default function JoinPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [ackStatus, setAckStatus] = useState<'sent' | 'skipped_testing_mode' | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -107,6 +108,7 @@ export default function JoinPage() {
         return;
       }
 
+      setAckStatus(body?.visitorAckStatus === 'sent' ? 'sent' : 'skipped_testing_mode');
       setStatus('sent');
       form.reset();
     } catch {
@@ -152,12 +154,16 @@ export default function JoinPage() {
                 Application Received!
               </h2>
               <p className="text-secondaryText max-w-md mx-auto">
-                Thank you for applying to join {clubData.clubName}. We&apos;ve sent a confirmation
-                email and our team will contact you regarding the next steps.
+                {ackStatus === 'sent'
+                  ? `Thank you for applying to join ${clubData.clubName}. We've sent a confirmation email and our team will contact you regarding the next steps.`
+                  : `Thank you for applying to join ${clubData.clubName}. Your application has been delivered to our team, who will contact you regarding the next steps.`}
               </p>
               <button
                 type="button"
-                onClick={() => setStatus('idle')}
+                onClick={() => {
+                  setStatus('idle');
+                  setAckStatus(null);
+                }}
                 className="text-sm font-semibold text-primaryAccent underline underline-offset-4"
               >
                 Submit another response

@@ -158,7 +158,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ status: 'error', error: result.error }, { status: result.status });
     }
 
-    return NextResponse.json({ status: 'ok', message: 'Enquiry sent successfully.' });
+    return NextResponse.json({
+      status: 'ok',
+      clubEmailDelivered: true,
+      visitorAckStatus: result.visitorAckStatus,
+      message:
+        result.visitorAckStatus === 'sent'
+          ? 'Enquiry sent and confirmation emailed.'
+          : 'Enquiry delivered to the RCTE team.',
+    });
   } catch (err) {
     console.error('[API /contact] Unexpected error.', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json(

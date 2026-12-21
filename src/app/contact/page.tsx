@@ -15,6 +15,7 @@ function validatePhone(phone: string) {
 
 export default function ContactPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [ackStatus, setAckStatus] = useState<'sent' | 'skipped_testing_mode' | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -73,6 +74,7 @@ export default function ContactPage() {
         return;
       }
 
+      setAckStatus(body?.visitorAckStatus === 'sent' ? 'sent' : 'skipped_testing_mode');
       setStatus('sent');
       form.reset();
     } catch {
@@ -146,12 +148,16 @@ export default function ContactPage() {
               <CheckCircle2 className="text-primaryAccent mx-auto" size={44} />
               <p className="font-display font-bold text-2xl text-primaryAccent">Enquiry Sent!</p>
               <p className="text-secondaryText max-w-md mx-auto">
-                Thank you for reaching out to {clubData.clubName}. We&apos;ve sent a confirmation to
-                your email and our team will respond soon.
+                {ackStatus === 'sent'
+                  ? `Thank you for reaching out to ${clubData.clubName}. We've sent a confirmation to your email and our team will respond soon.`
+                  : `Thank you for reaching out to ${clubData.clubName}. Your enquiry has been delivered to our team, who will respond soon.`}
               </p>
               <button
                 type="button"
-                onClick={() => setStatus('idle')}
+                onClick={() => {
+                  setStatus('idle');
+                  setAckStatus(null);
+                }}
                 className="mt-2 text-sm font-semibold text-primaryAccent underline underline-offset-4"
               >
                 Send another message

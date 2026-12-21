@@ -209,7 +209,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ status: 'error', error: result.error }, { status: result.status });
     }
 
-    return NextResponse.json({ status: 'ok', message: 'Application received.' });
+    return NextResponse.json({
+      status: 'ok',
+      clubEmailDelivered: true,
+      visitorAckStatus: result.visitorAckStatus,
+      message:
+        result.visitorAckStatus === 'sent'
+          ? 'Application received and confirmation emailed.'
+          : 'Application delivered to the RCTE team.',
+    });
   } catch (err) {
     console.error('[API /join] Unexpected error.', err instanceof Error ? err.message : 'unknown');
     return NextResponse.json(
