@@ -428,10 +428,10 @@ export const clubData = {
   ] as GalleryItem[],
 
   contact: {
-    email: "rcthanaeast@gmail.com",
+    email: "rcthaneast@gmail.com",
     phone: "+91 850047367",
     address: "Thane, Maharashtra, India",
-    isEmailPlaceholder: true,
-    isPhonePlaceholder: true,
+    isEmailPlaceholder: false,
+    isPhonePlaceholder: false,
   } as ContactInfo,
 };
