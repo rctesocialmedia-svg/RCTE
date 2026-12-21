@@ -2,6 +2,8 @@
 // Centralized configuration for the Rotaract Club of Thane East (RCTE) website.
 // Replace clearly marked placeholder entries with verified club records and assets in public/images/.
 
+import { projectsData } from './projectsData';
+
 export type ThemeInfo = {
   name: string;
   tagline: string;
@@ -24,11 +26,13 @@ export type Metric = {
 };
 
 export type Project = {
+  slug: string;
   title: string;
   category: string;
   month: string;
   description: string;
   image?: string;
+  images?: string[];
   isPlaceholder?: boolean;
 };
 
@@ -82,13 +86,13 @@ export const clubData = {
     instagram: "https://www.instagram.com/rc_thaneeast",
     instagramHandle: "@rc_thaneeast",
     linkedin: "https://www.linkedin.com/company/rcthaneeast/",
-    whatsapp: "", // Placeholder — add verified https://wa.me/... link when available
+    whatsapp: "https://whatsapp.com/channel/0029Vb9CwbwISTkJMwllt31s", 
   } as SocialLinks,
 
   metrics: [
     {
       label: "Active Members",
-      value: "35",
+      value: "33",
       note: "Awaiting verified RY 2026–27 roster count",
       isPlaceholder: true,
     },
@@ -106,32 +110,16 @@ export const clubData = {
     },
   ] as Metric[],
 
-  projects: [
-    {
-      title: "BEAST CUP",
-      category: "SPORTS",
-      month: "Month TBD",
-      description:
-        "RCTE's sporting tournament bringing youth together through teamwork, sportsmanship, and community spirit. Full project write-up and photos pending.",
-      isPlaceholder: false,
-    },
-    {
-      title: "[Community Service Project — Details Pending]",
-      category: "COMMUNITY SERVICE",
-      month: "Month TBD",
-      description:
-        "Placeholder slot for an upcoming or archived RCTE community service initiative. Update title, summary, and photo in clubData.ts.",
-      isPlaceholder: true,
-    },
-    {
-      title: "[Professional & Youth Initiative — Details Pending]",
-      category: "YOUTH EMPOWERMENT",
-      month: "Month TBD",
-      description:
-        "Placeholder slot for an RCTE leadership or professional development project. Update title, summary, and photo in clubData.ts.",
-      isPlaceholder: true,
-    },
-  ] as Project[],
+  projects: projectsData.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    category: p.category.toUpperCase(),
+    month: p.date,
+    description: p.shortDescription,
+    image: p.coverImage,
+    images: p.galleryImages,
+    isPlaceholder: false,
+  })) as Project[],
 
   team: [
     {
@@ -344,25 +332,46 @@ export const clubData = {
 
   gallery: [
     {
-      alt: "Club Moment 01 — Photograph Pending Upload",
-      caption: "Placeholder slot for club service photography",
-      isPlaceholder: true,
+      src: "/images/Projects/PRM/Mahotsav5.0/IMG_1139.JPG",
+      alt: "Mahotsav 5.0 — Club Celebration",
+      caption: "Mahotsav 5.0 with RCTE",
+      isPlaceholder: false,
     },
     {
-      alt: "Club Moment 02 — Photograph Pending Upload",
-      caption: "Placeholder slot for fellowship & event photography",
-      isPlaceholder: true,
+      src: "/images/Projects/community service/Hope_on_Streets/IMG_2808.JPG",
+      alt: "Project Hope on Streets — Animal Welfare",
+      caption: "Hope on Streets community drive",
+      isPlaceholder: false,
     },
     {
-      alt: "Club Moment 03 — Photograph Pending Upload",
-      caption: "Placeholder slot for team & district photography",
-      isPlaceholder: true,
+      src: "/images/Projects/community service/tree_plantation/IMG-20260718-WA0140.jpg",
+      alt: "Tree Plantation Drive",
+      caption: "Tree Plantation initiative in Thane",
+      isPlaceholder: false,
+    },
+    {
+      src: "/images/Projects/club service/Garba_scene_on/IMG-20261016-WA0085.jpg",
+      alt: "Garba Scene On — Cultural Fellowship",
+      caption: "Navratri fellowship night",
+      isPlaceholder: false,
+    },
+    {
+      src: "/images/Projects/club service/aapli_pahat/IMG-20261108-WA0021.jpg",
+      alt: "Aapli Pahat — Community Outreach",
+      caption: "Aapli Pahat morning drive",
+      isPlaceholder: false,
+    },
+    {
+      src: "/images/Projects/Sports/Beast_cup_5.0/IMG_9404.JPG",
+      alt: "Beast Cup 5.0 — Sports & Fellowship",
+      caption: "Beast Cup 5.0 tournament",
+      isPlaceholder: false,
     },
   ] as GalleryItem[],
 
   contact: {
-    email: "[Official Club Email TBD]",
-    phone: "[Official Contact Number TBD]",
+    email: "rcthanaeast@gmail.com",
+    phone: "+91 850047367",
     address: "Thane, Maharashtra, India",
     isEmailPlaceholder: true,
     isPhonePlaceholder: true,
