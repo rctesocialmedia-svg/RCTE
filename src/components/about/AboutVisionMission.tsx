@@ -8,13 +8,6 @@ export default function AboutVisionMission() {
     <section className="max-w-7xl mx-auto px-6 sm:px-8 py-24 lg:py-32">
       {/* VISION */}
       <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-baseline pb-16 lg:pb-24">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none select-none hidden lg:block absolute -top-6 right-0 font-extrabold text-[130px] leading-none tracking-[-0.04em] text-primaryText/[0.03]"
-        >
-          VISION
-        </span>
-
         <div className="lg:col-span-5 space-y-2">
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primaryAccent">
             Chapter 02 · Purpose
@@ -57,13 +50,6 @@ export default function AboutVisionMission() {
         transition={{ duration: 0.6 }}
         className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-baseline pt-16 lg:pt-24"
       >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none select-none hidden lg:block absolute bottom-0 right-0 font-extrabold text-[130px] leading-none tracking-[-0.04em] text-primaryAccent/[0.04]"
-        >
-          MISSION
-        </span>
-
         <div className="lg:col-span-5 space-y-2">
           <span className="text-xs font-semibold uppercase tracking-[0.14em] text-primaryAccent">
             Chapter 03 · Action
