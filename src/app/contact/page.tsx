@@ -6,23 +6,34 @@ import { Mail, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { clubData } from '@/data/clubData';
 
 export default function ContactPage() {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState<string>('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatus('sending');
+    setErrorMsg('');
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     try {
-      await fetch('/api/contact', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setErrorMsg(
+          body?.error || `Could not send message. Please email ${clubData.contact.email} directly.`
+        );
+        setStatus('error');
+        return;
+      }
       setStatus('sent');
       form.reset();
     } catch {
-      setStatus('idle');
+      setErrorMsg(`Network error. Please email ${clubData.contact.email} directly.`);
+      setStatus('error');
     }
   };
 
@@ -127,11 +138,14 @@ export default function ContactPage() {
                 rows={5}
                 className="w-full px-4 py-3 bg-primaryCanvas text-primaryText rounded-xl border border-subtle placeholder:text-secondaryText focus:outline-none focus:border-primaryAccent transition-colors resize-none"
               />
+              {status === 'error' && errorMsg && (
+                <p className="text-sm text-red-400">{errorMsg}</p>
+              )}
               <button
                 type="submit"
                 disabled={status === 'sending'}
                 className="inline-flex items-center gap-2 px-7 py-3 rounded-full font-semibold text-sm transition-all hover:brightness-110 disabled:opacity-50"
-                style={{ backgroundColor: '#00F2FD', color: '#080D10' }}
+                style={{ backgroundColor: 'var(--color-cta-accent)', color: '#080D10' }}
               >
                 {status === 'sending' ? 'Sending...' : 'Send Message'} <ArrowRight size={16} />
               </button>

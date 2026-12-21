@@ -452,7 +452,7 @@ export default function Home() {
           </motion.div>
 
           <div className="lg:col-span-7 space-y-4">
-            {events.map((ev, i) => (
+            {events.slice(0, 4).map((ev, i) => (
               <motion.div
                 key={ev.title}
                 className="rounded-2xl border border-subtle bg-cardSurface p-6 flex flex-col sm:flex-row sm:items-center gap-5"
@@ -467,7 +467,7 @@ export default function Home() {
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-primaryAccent">
-                      {ev.date}
+                      {ev.displayDate ?? ev.date}
                     </span>
                     {ev.isPlaceholder && (
                       <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border border-subtle text-secondaryText">

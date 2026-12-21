@@ -14,11 +14,44 @@ const avenues = [
 ];
 
 export default function JoinPage() {
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setStatus('sending');
+    setErrorMsg('');
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+
+    const payload = {
+      name: fd.get('name'),
+      email: fd.get('email'),
+      phone: fd.get('phone'),
+      avenues: fd.getAll('avenues'),
+      motivation: fd.get('motivation'),
+    };
+
+    try {
+      const res = await fetch('/api/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setErrorMsg(
+          body?.error || `Could not submit application. Please email ${clubData.contact.email} directly.`
+        );
+        setStatus('error');
+        return;
+      }
+      setStatus('sent');
+      form.reset();
+    } catch {
+      setErrorMsg(`Network error. Please email ${clubData.contact.email} directly.`);
+      setStatus('error');
+    }
   };
 
   return (
@@ -46,7 +79,7 @@ export default function JoinPage() {
         </div>
 
         <div className="lg:col-span-7">
-          {submitted ? (
+          {status === 'sent' ? (
             <motion.div
               className="bg-cardSurface rounded-3xl border border-subtle p-10 text-center space-y-4"
               initial={{ scale: 0.95, opacity: 0 }}
@@ -60,7 +93,7 @@ export default function JoinPage() {
               </p>
               <button
                 type="button"
-                onClick={() => setSubmitted(false)}
+                onClick={() => setStatus('idle')}
                 className="text-sm font-semibold text-primaryAccent underline underline-offset-4"
               >
                 Submit another response
@@ -124,12 +157,17 @@ export default function JoinPage() {
                 className="w-full px-4 py-3 bg-primaryCanvas text-primaryText rounded-xl border border-subtle placeholder:text-secondaryText focus:outline-none focus:border-primaryAccent transition-colors resize-none"
               />
 
+              {status === 'error' && errorMsg && (
+                <p className="text-sm text-red-400">{errorMsg}</p>
+              )}
+
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-full font-semibold text-sm transition-all hover:brightness-110"
-                style={{ backgroundColor: '#00F2FD', color: '#080D10' }}
+                disabled={status === 'sending'}
+                className="inline-flex items-center gap-2 px-7 py-3 rounded-full font-semibold text-sm transition-all hover:brightness-110 disabled:opacity-50"
+                style={{ backgroundColor: 'var(--color-cta-accent)', color: '#080D10' }}
               >
-                Submit Application <ArrowRight size={16} />
+                {status === 'sending' ? 'Submitting...' : 'Submit Application'} <ArrowRight size={16} />
               </button>
             </motion.form>
           )}

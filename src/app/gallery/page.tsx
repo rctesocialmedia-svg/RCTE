@@ -1,94 +1,249 @@
 // src/app/gallery/page.tsx
 "use client";
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { motion, AnimatePresence, MotionConfig } from 'framer-motion';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { clubData } from '@/data/clubData';
-import EditorialPlaceholder from '@/components/EditorialPlaceholder';
+import { PROJECT_CATEGORIES, projectsData, type ProjectCategory } from '@/data/projectsData';
+
+type PhotoEntry = {
+  src: string;
+  projectTitle: string;
+  projectSlug: string;
+  category: ProjectCategory;
+};
 
 export default function GalleryPage() {
-  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [filter, setFilter] = useState<'All' | ProjectCategory>('All');
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  const allPhotos = useMemo<PhotoEntry[]>(() => {
+    return projectsData.flatMap((project) =>
+      project.galleryImages.map((src) => ({
+        src,
+        projectTitle: project.title,
+        projectSlug: project.slug,
+        category: project.category,
+      }))
+    );
+  }, []);
+
+  const filteredPhotos = useMemo(() => {
+    if (filter === 'All') return allPhotos;
+    return allPhotos.filter((p) => p.category === filter);
+  }, [allPhotos, filter]);
+
+  const total = filteredPhotos.length;
+
+  const goPrev = useCallback(() => {
+    setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + total) % total));
+  }, [total]);
+
+  const goNext = useCallback(() => {
+    setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % total));
+  }, [total]);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIndex(null);
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'ArrowRight') goNext();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, goPrev, goNext]);
+
+  const handleFilterChange = (cat: 'All' | ProjectCategory) => {
+    setFilter(cat);
+    setLightboxIndex(null);
+  };
 
   return (
-    <main className="max-w-7xl mx-auto px-6 sm:px-8 py-12 lg:py-20">
-      <div className="border-b border-subtle pb-12">
-        <span className="font-mono text-xs uppercase tracking-[0.2em] text-primaryAccent">
-          Visual Archive · {clubData.shortName}
-        </span>
-        <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-primaryText mt-2 leading-[1.05] tracking-[-0.03em]">
-          Photo <span className="text-primaryAccent">Gallery</span>
-        </h1>
-        <p className="text-secondaryText mt-3 max-w-xl">
-          Snapshots from {clubData.clubName} initiatives, fellowships, and district moments.
-        </p>
-      </div>
+    <MotionConfig reducedMotion="user">
+      <main className="max-w-7xl mx-auto px-6 sm:px-8 pt-6 pb-24 lg:pt-10 lg:pb-28 space-y-12">
+        {/* Header */}
+        <div className="border-b border-subtle pb-10 space-y-4">
+          <span className="inline-block text-xs font-semibold uppercase tracking-[0.14em] text-primaryAccent">
+            Visual Archive · {clubData.shortName}
+          </span>
+          <h1 className="font-extrabold text-5xl sm:text-6xl lg:text-[64px] text-primaryText leading-[1.04] tracking-[-0.025em]">
+            Photo <span className="text-primaryAccent">Gallery</span>
+          </h1>
+          <p className="text-secondaryText text-base sm:text-lg max-w-2xl">
+            Every moment captured across {clubData.clubName} initiatives, fellowships, and community
+            drives.
+          </p>
+        </div>
 
-      {/* Asymmetric Masonry-style Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
-        {clubData.gallery.map((item, i) => (
-          <motion.div
-            key={item.alt}
-            className={`group rounded-3xl border border-subtle bg-cardSurface overflow-hidden cursor-pointer ${
-              i === 0 ? 'sm:col-span-2 lg:col-span-2' : ''
-            }`}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: i * 0.08 }}
-            onClick={() => setLightbox(i)}
-          >
-            <EditorialPlaceholder
-              src={item.src}
-              alt={item.alt}
-              label={item.alt}
-              aspectClass={i === 0 ? 'aspect-[16/9]' : 'aspect-[4/3]'}
-            />
-            {item.caption && (
-              <div className="px-5 py-3.5 border-t border-subtle flex items-center justify-between">
-                <span className="text-xs text-secondaryText">{item.caption}</span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-primaryAccent">
-                  Expand
-                </span>
-              </div>
-            )}
-          </motion.div>
-        ))}
-      </div>
+        {/* Category Filter Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-subtle pb-5">
+          <div className="flex flex-wrap gap-2">
+            {PROJECT_CATEGORIES.map((cat) => {
+              const active = filter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => handleFilterChange(cat)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-all duration-200 ${
+                    active
+                      ? 'border-transparent'
+                      : 'bg-cardSurface text-secondaryText border-subtle hover:text-primaryText hover:border-primaryAccent/40'
+                  }`}
+                  style={
+                    active
+                      ? { backgroundColor: 'var(--color-cta-accent)', color: '#080D10' }
+                      : undefined
+                  }
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+          <span className="text-xs font-medium text-secondaryText shrink-0">
+            {filteredPhotos.length} Photographs
+          </span>
+        </div>
 
-      {/* Lightbox */}
-      <AnimatePresence>
-        {lightbox !== null && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLightbox(null)}
-          >
+        {/* Full Gallery Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredPhotos.map((item, i) => (
             <motion.div
-              className="relative max-w-3xl w-full bg-cardSurface rounded-3xl border border-subtle overflow-hidden"
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
+              key={`${item.projectSlug}-${item.src}`}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.35, delay: (i % 3) * 0.04 }}
+              className="group rounded-2xl border border-subtle bg-cardSurface overflow-hidden flex flex-col transition-colors hover:border-primaryAccent/50"
             >
-              <EditorialPlaceholder
-                src={clubData.gallery[lightbox]?.src}
-                alt={clubData.gallery[lightbox]?.alt ?? 'Gallery item'}
-                label={clubData.gallery[lightbox]?.alt}
-                aspectClass="aspect-video"
-              />
               <button
                 type="button"
-                onClick={() => setLightbox(null)}
-                aria-label="Close lightbox"
-                className="absolute top-4 right-4 w-10 h-10 bg-cardSurface/90 rounded-full border border-subtle flex items-center justify-center text-primaryText hover:text-primaryAccent"
+                onClick={() => setLightboxIndex(i)}
+                className="relative aspect-[4/3] w-full overflow-hidden bg-secondarySurface block"
               >
-                <X size={18} />
+                <Image
+                  src={item.src}
+                  alt={item.projectTitle}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                />
               </button>
+              <div className="px-5 py-3.5 border-t border-subtle flex items-center justify-between gap-3">
+                <Link
+                  href={`/projects/${item.projectSlug}`}
+                  className="text-sm font-semibold text-primaryText hover:text-primaryAccent transition-colors truncate"
+                >
+                  {item.projectTitle}
+                </Link>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primaryAccent shrink-0">
+                  {item.category}
+                </span>
+              </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </main>
+          ))}
+        </div>
+
+        {/* Immersive Lightbox */}
+        <AnimatePresence>
+          {lightboxIndex !== null && filteredPhotos[lightboxIndex] && (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Gallery photo lightbox"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setLightboxIndex(null)}
+              onTouchStart={(e) => {
+                touchStartX.current = e.touches[0]?.clientX ?? null;
+              }}
+              onTouchEnd={(e) => {
+                if (touchStartX.current === null) return;
+                const delta = e.changedTouches[0].clientX - touchStartX.current;
+                if (delta > 50) goPrev();
+                if (delta < -50) goNext();
+                touchStartX.current = null;
+              }}
+              className="fixed inset-0 z-50 bg-black/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-8"
+            >
+              <div className="absolute top-5 left-6 flex items-center gap-3">
+                <span className="px-3.5 py-1.5 rounded-full bg-white/10 text-white text-xs font-semibold">
+                  {lightboxIndex + 1} / {total}
+                </span>
+                <Link
+                  href={`/projects/${filteredPhotos[lightboxIndex].projectSlug}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="hidden sm:inline-block px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors"
+                >
+                  {filteredPhotos[lightboxIndex].projectTitle}
+                </Link>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setLightboxIndex(null)}
+                aria-label="Close lightbox"
+                className="absolute top-5 right-6 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors"
+              >
+                <X size={20} />
+              </button>
+
+              {total > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goPrev();
+                  }}
+                  aria-label="Previous photograph"
+                  className="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors z-10"
+                >
+                  <ChevronLeft size={22} />
+                </button>
+              )}
+
+              <motion.div
+                key={filteredPhotos[lightboxIndex].src}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.22 }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-5xl h-[78vh]"
+              >
+                <Image
+                  src={filteredPhotos[lightboxIndex].src}
+                  alt={filteredPhotos[lightboxIndex].projectTitle}
+                  fill
+                  sizes="95vw"
+                  className="object-contain"
+                />
+              </motion.div>
+
+              {total > 1 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goNext();
+                  }}
+                  aria-label="Next photograph"
+                  className="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors z-10"
+                >
+                  <ChevronRight size={22} />
+                </button>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+    </MotionConfig>
   );
 }

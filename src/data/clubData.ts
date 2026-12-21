@@ -49,6 +49,7 @@ export type TeamMember = {
 export type Event = {
   title: string;
   date: string; // ISO date string when confirmed, or "TBD"
+  displayDate?: string;
   description: string;
   image?: string;
   isPlaceholder?: boolean;
@@ -315,18 +316,75 @@ export const clubData = {
 
   events: [
     {
-      title: "[Upcoming Event 01 — Details TBD]",
-      date: "TBD",
+      title: "Twin Club Citation (Vlog Festival), OCV & Secret Santa",
+      date: "2026-12-25",
+      displayDate: "25 December 2026",
       description:
-        "Placeholder for an upcoming RY 2026–27 club event. Add confirmed event title, ISO date, and description in clubData.ts.",
-      isPlaceholder: true,
+        "Twin Club Citation vlog festival alongside Official Club Visit (OCV) and Secret Santa fellowship.",
+      isPlaceholder: false,
     },
     {
-      title: "[Upcoming Event 02 — Details TBD]",
-      date: "TBD",
-      description:
-        "Placeholder for a second upcoming RY 2026–27 club event or fellowship meet. Add confirmed details in clubData.ts.",
-      isPlaceholder: true,
+      title: "CD",
+      date: "2026-12-26",
+      displayDate: "26 December 2026",
+      description: "Upcoming RCTE initiative scheduled for 26 December.",
+      isPlaceholder: false,
+    },
+    {
+      title: "Neon Pickleball",
+      date: "2026-12-27",
+      displayDate: "27 December 2026",
+      description: "Upcoming sports & fellowship event — Neon Pickleball.",
+      isPlaceholder: false,
+    },
+    {
+      title: "GBM",
+      date: "2027-01-02",
+      displayDate: "2 January 2027",
+      description: "General Body Meeting (GBM) for Rotaract Club of Thane East.",
+      isPlaceholder: false,
+    },
+    {
+      title: "Super Striker",
+      date: "2027-01-03",
+      displayDate: "3 / 17 January 2027",
+      description: "Upcoming sports initiative — Super Striker.",
+      isPlaceholder: false,
+    },
+    {
+      title: "Tchoukball",
+      date: "2027-01-09",
+      displayDate: "9 January 2027",
+      description: "Upcoming sports event — Tchoukball.",
+      isPlaceholder: false,
+    },
+    {
+      title: "Tote Bag",
+      date: "2027-01-10",
+      displayDate: "10 January 2027",
+      description: "Upcoming RCTE project — Tote Bag.",
+      isPlaceholder: false,
+    },
+    {
+      title: "Prom",
+      date: "2027-01-23",
+      displayDate: "23 January 2027",
+      description: "Upcoming club fellowship night — Prom.",
+      isPlaceholder: false,
+    },
+    {
+      title: "Open Mic",
+      date: "2027-01-31",
+      displayDate: "31 January 2027",
+      description: "Upcoming cultural & fellowship evening — Open Mic.",
+      isPlaceholder: false,
+    },
+    {
+      title: "Valorant",
+      date: "2027-02-07",
+      displayDate: "7 February 2027",
+      description: "Upcoming e-sports tournament — Valorant.",
+      isPlaceholder: false,
     },
   ] as Event[],
 

@@ -58,6 +58,8 @@ export const projectsData: ProjectItem[] = [
       '/images/Projects/club service/aapli_pahat/IMG-20261108-WA0021.jpg',
       '/images/Projects/club service/aapli_pahat/IMG-20261108-WA0142.jpg',
       '/images/Projects/club service/aapli_pahat/IMG-20261108-WA0261.jpg',
+      '/images/Projects/club service/aapli_pahat/IMG_1637.jpg',
+      '/images/Projects/club service/aapli_pahat/IMG_1640.jpg',
     ],
     featured: true,
   },
@@ -73,7 +75,13 @@ export const projectsData: ProjectItem[] = [
     fullDescription:
       "Beast Cup 5.0 is Rotaract Club of Thane East's flagship sporting tournament, uniting young athletes and fellow Rotaractors through healthy competition, teamwork, and camaraderie.",
     coverImage: '/images/Projects/Sports/Beast_cup_5.0/IMG_9404.JPG',
-    galleryImages: ['/images/Projects/Sports/Beast_cup_5.0/IMG_9404.JPG'],
+    galleryImages: [
+      '/images/Projects/Sports/Beast_cup_5.0/IMG_9404.JPG',
+      '/images/Projects/Sports/Beast_cup_5.0/IMG_0082.jpg',
+      '/images/Projects/Sports/Beast_cup_5.0/IMG_2313.jpg',
+      '/images/Projects/Sports/Beast_cup_5.0/IMG_2462.jpg',
+      '/images/Projects/Sports/Beast_cup_5.0/IMG_7786.jpg',
+    ],
   },
   {
     id: 'project-hope-on-streets',
@@ -91,6 +99,7 @@ export const projectsData: ProjectItem[] = [
       '/images/Projects/community service/Hope_on_Streets/IMG_2808.JPG',
       '/images/Projects/community service/Hope_on_Streets/IMG_2816.JPG',
       '/images/Projects/community service/Hope_on_Streets/IMG_2818.JPG',
+      '/images/Projects/community service/Hope_on_Streets/IMG_2832.jpg',
     ],
   },
   {
@@ -108,6 +117,10 @@ export const projectsData: ProjectItem[] = [
     galleryImages: [
       '/images/Projects/PRM/Mahotsav5.0/IMG_1139.JPG',
       '/images/Projects/PRM/Mahotsav5.0/IMG_9014.JPG',
+      '/images/Projects/PRM/Mahotsav5.0/IMG_1200.jpg',
+      '/images/Projects/PRM/Mahotsav5.0/IMG_2401.jpg',
+      '/images/Projects/PRM/Mahotsav5.0/IMG_2423.jpg',
+      '/images/Projects/PRM/Mahotsav5.0/IMG_9030.jpg',
     ],
   },
   {
@@ -163,6 +176,9 @@ export const projectsData: ProjectItem[] = [
       '/images/Projects/community service/Mayechi/IMG_3521.JPG',
       '/images/Projects/community service/Mayechi/IMG_3558.JPG',
       '/images/Projects/community service/Mayechi/IMG_3566.JPG',
+      '/images/Projects/community service/Mayechi/IMG_2044.jpg',
+      '/images/Projects/community service/Mayechi/IMG_3531.jpg',
+      '/images/Projects/community service/Mayechi/IMG_3582.jpg',
     ],
   },
   {
@@ -198,6 +214,7 @@ export const projectsData: ProjectItem[] = [
       '/images/Projects/club service/the_nights_of_fright/Img_2026_12_10_22_21_29.jpg',
     galleryImages: [
       '/images/Projects/club service/the_nights_of_fright/Img_2026_12_10_22_21_29.jpg',
+      '/images/Projects/club service/the_nights_of_fright/IMG_2215.jpg',
     ],
   },
   {
@@ -272,6 +289,7 @@ export const projectsData: ProjectItem[] = [
       '/images/Projects/Sports/Avenue_alley/IMG-20260711-WA0031.jpg',
       '/images/Projects/Sports/Avenue_alley/IMG-20260711-WA0040.jpg',
       '/images/Projects/Sports/Avenue_alley/IMG-20260711-WA0062.jpg',
+      '/images/Projects/Sports/Avenue_alley/IMG_0993.jpg',
     ],
   },
   {
@@ -286,7 +304,10 @@ export const projectsData: ProjectItem[] = [
     fullDescription:
       'Lights of Game On brought members onto the turf after hours for spirited matches, teamwork, and fellowship.',
     coverImage: '/images/Projects/club service/lights of game on/IMG-20261004-WA0003.jpg',
-    galleryImages: ['/images/Projects/club service/lights of game on/IMG-20261004-WA0003.jpg'],
+    galleryImages: [
+      '/images/Projects/club service/lights of game on/IMG-20261004-WA0003.jpg',
+      '/images/Projects/club service/lights of game on/20261004_010823.jpg',
+    ],
   },
   {
     id: 'pitch-please',

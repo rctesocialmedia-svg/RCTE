@@ -58,7 +58,7 @@ export default function EventsPage() {
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-xs uppercase tracking-[0.16em] text-primaryAccent">
-                    {formatEventDate(e.date)}
+                    {e.displayDate ?? formatEventDate(e.date)}
                   </span>
                   {e.isPlaceholder && (
                     <span className="font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-full border border-subtle text-secondaryText">
