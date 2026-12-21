@@ -1,0 +1,96 @@
+/* src/app/globals.css */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Theme colour variables */
+:root {
+  /* Dark mode (default) */
+  --color-primary-canvas: #080D10; /* Main Background */
+  --color-primary-surface: #151D22; /* Primary Surface */
+  --color-card-surface: #111B20; /* Card Surface */
+  --color-secondary-surface: #202B31; /* Secondary Surface */
+  --color-primary-accent: #00F2FD; /* Primary Accent (bright cyan) */
+  --color-cta-accent: #00F2FD; /* Bright CTA Accent */
+  --color-secondary-accent: #A7F7FC; /* Secondary Accent (ice cyan) */
+  --color-heading-text: #F1F5F5; /* Heading Text */
+  --color-body-text: #AAB8BC; /* Body Text */
+  --color-border: #25333A; /* Borders */
+
+  /* Floating Navbar tokens (Dark mode) */
+  --nav-surface: rgba(16, 25, 28, 0.88);
+  --nav-surface-solid: #10191C;
+  --nav-text-primary: #F1F5F5;
+  --nav-text-secondary: #B0BEC2;
+  --nav-accent: #00E5EE;
+  --nav-border: rgba(0, 229, 238, 0.16);
+  --nav-active-bg: rgba(0, 229, 238, 0.12);
+  --nav-hover-bg: rgba(241, 245, 245, 0.06);
+}
+
+[data-theme='light'] {
+  --color-primary-canvas: #FAF7F2; /* Warm Ivory Page Background */
+  --color-primary-surface: #F2ECE2; /* Warm Differentiated Section Surface */
+  --color-card-surface: #FFFFFF; /* Elevated Card Surface */
+  --color-secondary-surface: #EFE8DC; /* Soft Warm Secondary Surface */
+  --color-primary-accent: #008F9D; /* Restrained Deep Teal/Cyan */
+  --color-cta-accent: #00DCEB; /* Bright Cyan CTA */
+  --color-secondary-accent: #00BFC9; /* Secondary Accent */
+  --color-heading-text: #14252B; /* Deep Charcoal Heading Text */
+  --color-body-text: #4F5E63; /* Muted Charcoal Body Text */
+  --color-border: #E2DBD0; /* Warm Neutral Borders */
+
+  /* Floating Navbar tokens (Light mode — warm ivory) */
+  --nav-surface: rgba(247, 242, 234, 0.92);
+  --nav-surface-solid: #F7F2EA;
+  --nav-text-primary: #14252B;
+  --nav-text-secondary: #53666C;
+  --nav-accent: #008F9D;
+  --nav-border: #E2DBD0;
+  --nav-active-bg: rgba(0, 143, 157, 0.10);
+  --nav-hover-bg: rgba(20, 37, 43, 0.05);
+}
+
+/* Utility classes mapped to our CSS variables */
+.bg-primaryCanvas { background-color: var(--color-primary-canvas); }
+.bg-primarySurface { background-color: var(--color-primary-surface); }
+.bg-secondarySurface { background-color: var(--color-secondary-surface); }
+.text-headingText { color: var(--color-heading-text); }
+.text-bodyText { color: var(--color-body-text); }
+.text-primaryAccent { color: var(--color-primary-accent); }
+.text-secondaryAccent { color: var(--color-secondary-accent); }
+.bg-primaryAccent { background-color: var(--color-primary-accent); }
+.bg-secondaryAccent { background-color: var(--color-secondary-accent); }
+.border-subtle { border-color: var(--color-border); }
+/* Legacy aliases for existing component classes */
+.bg-cardSurface { background-color: var(--color-card-surface); }
+.bg-cardSurface\/50 { background-color: rgba(17, 27, 32, 0.5); }
+[data-theme='light'] .bg-cardSurface\/50 { background-color: rgba(255, 255, 255, 0.8); }
+.text-primaryText { color: var(--color-heading-text); }
+.text-secondaryText { color: var(--color-secondary-text, var(--color-body-text)); }
+.bg-brandAccent { background-color: var(--color-primary-accent); }
+.text-brandAccent { color: var(--color-primary-accent); }
+.hover\\:bg-brandAccentHover:hover { background-color: var(--color-primary-accent); }
+
+.bg-primaryCanvas { background-color: var(--color-primary-canvas); }
+.bg-primarySurface { background-color: var(--color-primary-surface); }
+.bg-secondarySurface { background-color: var(--color-secondary-surface); }
+.text-headingText { color: var(--color-heading-text); }
+.text-bodyText { color: var(--color-body-text); }
+.text-primaryAccent { color: var(--color-primary-accent); }
+.text-secondaryAccent { color: var(--color-secondary-accent); }
+.bg-primaryAccent { background-color: var(--color-primary-accent); }
+.bg-secondaryAccent { background-color: var(--color-secondary-accent); }
+.border-subtle { border-color: var(--color-border); }
+
+/* Transition for smooth theme switching & prevent horizontal overflow */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
