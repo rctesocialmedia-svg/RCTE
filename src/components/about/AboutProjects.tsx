@@ -24,7 +24,8 @@ const featuredProjects: FeaturedProject[] = [
     category: 'Community Service',
     year: 'Diwali Initiative',
     description: 'Diwali pharal donation drive focused on sharing festive happiness.',
-    photoLabel: 'Shaam Shaandar 2.0 · Photo Pending',
+    photoLabel: 'Shaam Shaandar',
+    image: '/images/Projects/community service/Shyam_shandar_5.0/IMG_3476.jpg',
   },
   {
     id: 'hope-on-streets',

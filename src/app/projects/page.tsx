@@ -1,166 +1,223 @@
 // src/app/projects/page.tsx
 "use client";
 import { useState } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X } from 'lucide-react';
-import { clubData } from '@/data/clubData';
-import EditorialPlaceholder from '@/components/EditorialPlaceholder';
+import { motion, MotionConfig } from 'framer-motion';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { PROJECT_CATEGORIES, projectsData, type ProjectCategory } from '@/data/projectsData';
+
+const INITIAL_VISIBLE = 9;
 
 export default function ProjectsPage() {
-  const allCategories = ['ALL', ...Array.from(new Set(clubData.projects.map((p) => p.category)))];
-  const [filter, setFilter] = useState('ALL');
-  const [selected, setSelected] = useState<(typeof clubData.projects)[0] | null>(null);
+  const [filter, setFilter] = useState<'All' | ProjectCategory>('All');
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE);
+
+  const featuredProject = projectsData.find((p) => p.featured) ?? projectsData[0];
 
   const filtered =
-    filter === 'ALL'
-      ? clubData.projects
-      : clubData.projects.filter((p) => p.category === filter);
+    filter === 'All'
+      ? projectsData
+      : projectsData.filter((p) => p.category === filter);
+
+  const visibleProjects = filtered.slice(0, visibleCount);
+  const hasMore = visibleCount < filtered.length;
+
+  const handleFilterChange = (cat: 'All' | ProjectCategory) => {
+    setFilter(cat);
+    setVisibleCount(INITIAL_VISIBLE);
+  };
 
   return (
-    <main className="max-w-7xl mx-auto px-6 sm:px-8 py-12 lg:py-20">
-      <div className="border-b border-subtle pb-12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-primaryAccent">
-            Project Archive · {clubData.shortName}
-          </span>
-          <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl text-primaryText mt-2 leading-[1.05] tracking-[-0.03em]">
-            Our <span className="text-primaryAccent">Projects</span>
-          </h1>
-          <p className="text-secondaryText mt-3 max-w-xl">
-            Initiatives led by {clubData.clubName} across community service, sports, and youth empowerment.
-          </p>
-        </div>
-
-        {/* Filter pills */}
-        <div className="flex flex-wrap gap-2">
-          {allCategories.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setFilter(cat)}
-              className={`px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] border transition-colors ${
-                filter === cat
-                  ? 'border-transparent font-semibold'
-                  : 'bg-cardSurface text-secondaryText border-subtle hover:text-primaryText'
-              }`}
-              style={
-                filter === cat
-                  ? { backgroundColor: '#00F2FD', color: '#080D10' }
-                  : undefined
-              }
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Editorial Project Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-12">
-        {filtered.map((p, i) => (
-          <motion.article
-            key={p.title}
-            className="group rounded-3xl border border-subtle bg-cardSurface overflow-hidden cursor-pointer flex flex-col"
+    <MotionConfig reducedMotion="user">
+      <main className="max-w-7xl mx-auto px-6 sm:px-8 pt-6 pb-24 lg:pt-10 lg:pb-28 space-y-16">
+        {/* A. HERO SECTION */}
+        <section className="border-b border-subtle pb-12">
+          <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: i * 0.06 }}
-            onClick={() => setSelected(p)}
+            transition={{ duration: 0.5, ease: 'easeOut' }}
+            className="max-w-3xl space-y-4"
           >
-            <EditorialPlaceholder
-              src={p.image}
-              alt={p.title}
-              label={p.isPlaceholder ? 'Project Slot Placeholder' : `${p.title} · Photo Pending`}
-              aspectClass="aspect-[16/10]"
-            />
-            <div className="p-6 flex-1 flex flex-col justify-between gap-4">
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-primaryAccent">
-                    {p.category}
-                  </span>
-                  <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full border border-subtle text-secondaryText">
-                    {p.month}
-                  </span>
-                </div>
-                <h2 className="font-display font-bold text-xl text-primaryText group-hover:text-primaryAccent transition-colors">
-                  {p.title}
-                </h2>
-                <p className="text-secondaryText text-sm mt-2 leading-relaxed">{p.description}</p>
-              </div>
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-primaryAccent">
-                View Details →
-              </span>
-            </div>
-          </motion.article>
-        ))}
-      </div>
-
-      {/* Modal detail view */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelected(null)}
-          >
-            <motion.div
-              className="bg-cardSurface rounded-3xl border border-subtle max-w-xl w-full overflow-hidden"
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="relative">
-                <EditorialPlaceholder
-                  src={selected.image}
-                  alt={selected.title}
-                  label={selected.isPlaceholder ? 'Project Slot Placeholder' : 'Photo Pending'}
-                  aspectClass="aspect-video"
-                />
-                <button
-                  type="button"
-                  onClick={() => setSelected(null)}
-                  aria-label="Close project details"
-                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-cardSurface/90 border border-subtle flex items-center justify-center text-primaryText hover:text-primaryAccent"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-              <div className="p-7 space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-primaryAccent">
-                    {selected.category}
-                  </span>
-                  <span className="font-mono text-xs text-secondaryText">{selected.month}</span>
-                </div>
-                <h2 className="font-display font-bold text-2xl text-primaryText">{selected.title}</h2>
-                <p className="text-secondaryText leading-relaxed">{selected.description}</p>
-                {selected.images && selected.images.length > 1 && (
-                  <div className="grid grid-cols-3 gap-2.5 pt-2">
-                    {selected.images.slice(1).map((imgSrc) => (
-                      <div
-                        key={imgSrc}
-                        className="relative aspect-[4/3] rounded-xl overflow-hidden border border-subtle bg-secondarySurface"
-                      >
-                        <Image
-                          src={imgSrc}
-                          alt={selected.title}
-                          fill
-                          sizes="160px"
-                          className="object-cover"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </motion.div>
+            <span className="inline-block text-xs font-semibold uppercase tracking-[0.14em] text-primaryAccent">
+              PROJECT ARCHIVE / RCTE
+            </span>
+            <h1 className="font-extrabold text-5xl sm:text-6xl lg:text-[68px] text-primaryText leading-[1.04] tracking-[-0.025em]">
+              Our <span className="text-primaryAccent">Projects</span>
+            </h1>
+            <p className="text-secondaryText text-base sm:text-lg leading-relaxed max-w-2xl">
+              Initiatives led by Rotaract Club of Thane East across community service, sports, and
+              youth empowerment.
+            </p>
           </motion.div>
+        </section>
+
+        {/* B. FEATURED PROJECT */}
+        {featuredProject && (
+          <section aria-label="Featured project">
+            <motion.article
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.08, ease: 'easeOut' }}
+              className="group grid grid-cols-1 lg:grid-cols-12 gap-0 rounded-2xl border border-subtle bg-cardSurface overflow-hidden transition-colors duration-300 hover:border-primaryAccent/50"
+            >
+              {/* Left: Large Featured Photograph */}
+              <Link
+                href={`/projects/${featuredProject.slug}`}
+                className="lg:col-span-7 relative aspect-[16/10] lg:aspect-auto lg:min-h-[380px] overflow-hidden bg-secondarySurface block"
+              >
+                <Image
+                  src={featuredProject.coverImage}
+                  alt={featuredProject.title}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              </Link>
+
+              {/* Right: Project Information */}
+              <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between gap-6">
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-primaryAccent">
+                      Featured · {featuredProject.category}
+                    </span>
+                    <span className="text-xs font-medium px-3 py-1 rounded-full border border-subtle text-secondaryText">
+                      {featuredProject.date}
+                    </span>
+                  </div>
+
+                  <h2 className="font-bold text-3xl sm:text-4xl text-primaryText tracking-[-0.015em] leading-tight">
+                    <Link
+                      href={`/projects/${featuredProject.slug}`}
+                      className="hover:text-primaryAccent transition-colors"
+                    >
+                      {featuredProject.title}
+                    </Link>
+                  </h2>
+
+                  <p className="text-secondaryText text-base leading-relaxed">
+                    {featuredProject.shortDescription}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-subtle flex items-center justify-between">
+                  <span className="text-xs font-medium text-secondaryText">
+                    {featuredProject.galleryImages.length} Photographs
+                  </span>
+                  <Link
+                    href={`/projects/${featuredProject.slug}`}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 hover:brightness-110"
+                    style={{ backgroundColor: 'var(--color-cta-accent)', color: '#080D10' }}
+                  >
+                    View Project <ArrowRight size={15} />
+                  </Link>
+                </div>
+              </div>
+            </motion.article>
+          </section>
         )}
-      </AnimatePresence>
-    </main>
+
+        {/* C. CATEGORY FILTERS */}
+        <section className="space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-subtle pb-5">
+            <div className="flex flex-wrap gap-2">
+              {PROJECT_CATEGORIES.map((cat) => {
+                const active = filter === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleFilterChange(cat)}
+                    className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border transition-all duration-200 ${
+                      active
+                        ? 'border-transparent'
+                        : 'bg-cardSurface text-secondaryText border-subtle hover:text-primaryText hover:border-primaryAccent/40'
+                    }`}
+                    style={
+                      active
+                        ? { backgroundColor: 'var(--color-cta-accent)', color: '#080D10' }
+                        : undefined
+                    }
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="text-xs font-medium text-secondaryText shrink-0">
+              Showing {visibleProjects.length} of {filtered.length} Projects
+            </span>
+          </div>
+
+          {/* D. THREE-COLUMN PROJECT GRID */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {visibleProjects.map((p, i) => (
+              <motion.div
+                key={p.slug}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.4, delay: (i % 3) * 0.06 }}
+              >
+                <Link
+                  href={`/projects/${p.slug}`}
+                  className="group h-full rounded-2xl border border-subtle bg-cardSurface overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:border-primaryAccent/50"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-secondarySurface">
+                    <Image
+                      src={p.coverImage}
+                      alt={p.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  </div>
+
+                  <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-primaryAccent">
+                          {p.category}
+                        </span>
+                        <span className="text-xs font-medium text-secondaryText">{p.date}</span>
+                      </div>
+                      <h3 className="font-bold text-xl text-primaryText group-hover:text-primaryAccent transition-colors">
+                        {p.title}
+                      </h3>
+                      <p className="text-secondaryText text-sm leading-relaxed">
+                        {p.shortDescription}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-subtle flex items-center justify-between text-xs font-semibold text-primaryAccent">
+                      <span>View Project</span>
+                      <ArrowUpRight
+                        size={15}
+                        className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      />
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Load More Projects */}
+          {hasMore && (
+            <div className="pt-6 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 9)}
+                className="px-7 py-3 rounded-full border border-subtle bg-cardSurface text-primaryText text-sm font-semibold hover:border-primaryAccent hover:text-primaryAccent transition-colors"
+              >
+                Load More Projects ({filtered.length - visibleProjects.length} remaining)
+              </button>
+            </div>
+          )}
+        </section>
+      </main>
+    </MotionConfig>
   );
 }

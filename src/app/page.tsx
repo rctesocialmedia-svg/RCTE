@@ -329,10 +329,10 @@ export default function Home() {
                   </p>
                 </div>
                 <Link
-                  href="/projects"
+                  href={`/projects/${leadProject.slug}`}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-primaryAccent hover:underline underline-offset-4 w-fit pt-2"
                 >
-                  View project archive <ArrowUpRight size={15} />
+                  View project <ArrowUpRight size={15} />
                 </Link>
               </div>
             </motion.article>

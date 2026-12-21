@@ -2,6 +2,8 @@
 // Centralized configuration for the Rotaract Club of Thane East (RCTE) website.
 // Replace clearly marked placeholder entries with verified club records and assets in public/images/.
 
+import { projectsData } from './projectsData';
+
 export type ThemeInfo = {
   name: string;
   tagline: string;
@@ -24,6 +26,7 @@ export type Metric = {
 };
 
 export type Project = {
+  slug: string;
   title: string;
   category: string;
   month: string;
@@ -107,176 +110,16 @@ export const clubData = {
     },
   ] as Metric[],
 
-  projects: [
-    {
-      title: "Beast Cup 5.0",
-      category: "SPORTS",
-      month: "RY 2026–27",
-      description:
-        "RCTE's flagship sporting tournament encouraging sportsmanship, teamwork, and fellowship.",
-      image: "/images/Projects/Sports/Beast_cup_5.0/IMG_9404.JPG",
-      images: ["/images/Projects/Sports/Beast_cup_5.0/IMG_9404.JPG"],
-      isPlaceholder: false,
-    },
-    {
-      title: "Project Hope on Streets",
-      category: "COMMUNITY SERVICE",
-      month: "RY 2026–27",
-      description:
-        "Street dog welfare initiative, including neon collaring and community care.",
-      image: "/images/Projects/community service/Hope_on_Streets/IMG_2808.JPG",
-      images: [
-        "/images/Projects/community service/Hope_on_Streets/IMG_2808.JPG",
-        "/images/Projects/community service/Hope_on_Streets/IMG_2816.JPG",
-        "/images/Projects/community service/Hope_on_Streets/IMG_2818.JPG",
-      ],
-      isPlaceholder: false,
-    },
-    {
-      title: "Mahotsav 5.0",
-      category: "PRM",
-      month: "RY 2026–27",
-      description:
-        "A club celebration organised by RCTE in collaboration with Magical Vibes.",
-      image: "/images/Projects/PRM/Mahotsav5.0/IMG_1139.JPG",
-      images: [
-        "/images/Projects/PRM/Mahotsav5.0/IMG_1139.JPG",
-        "/images/Projects/PRM/Mahotsav5.0/IMG_9014.JPG",
-      ],
-      isPlaceholder: false,
-    },
-    {
-      title: "Tree Plantation Drive",
-      category: "COMMUNITY SERVICE",
-      month: "Jul 2026",
-      description:
-        "Environmental sustainability drive planting saplings across local community spaces.",
-      image: "/images/Projects/community service/tree_plantation/IMG-20260718-WA0140.jpg",
-      images: [
-        "/images/Projects/community service/tree_plantation/IMG-20260718-WA0140.jpg",
-        "/images/Projects/community service/tree_plantation/IMG-20260718-WA0143.jpg",
-        "/images/Projects/community service/tree_plantation/IMG-20260718-WA0145.jpg",
-        "/images/Projects/community service/tree_plantation/IMG-20260718-WA0147.jpg",
-      ],
-      isPlaceholder: false,
-    },
-    {
-      title: "Mayechi",
-      category: "COMMUNITY SERVICE",
-      month: "RY 2026–27",
-      description:
-        "Community care and outreach initiative spreading warmth and support.",
-      image: "/images/Projects/community service/Mayechi/IMG_3521.JPG",
-      images: [
-        "/images/Projects/community service/Mayechi/IMG_3521.JPG",
-        "/images/Projects/community service/Mayechi/IMG_3558.JPG",
-        "/images/Projects/community service/Mayechi/IMG_3566.JPG",
-      ],
-      isPlaceholder: false,
-    },
-    {
-      title: "Aapli Pahat",
-      category: "CLUB SERVICE",
-      month: "Nov 2026",
-      description:
-        "Community outreach and festive morning initiative bringing members and citizens together.",
-      image: "/images/Projects/club service/aapli_pahat/IMG-20261108-WA0021.jpg",
-      images: [
-        "/images/Projects/club service/aapli_pahat/IMG-20261108-WA0021.jpg",
-        "/images/Projects/club service/aapli_pahat/IMG-20261108-WA0142.jpg",
-        "/images/Projects/club service/aapli_pahat/IMG-20261108-WA0261.jpg",
-      ],
-      isPlaceholder: false,
-    },
-    {
-      title: "Garba Scene On",
-      category: "CLUB SERVICE",
-      month: "Oct 2026",
-      description:
-        "Navratri cultural fellowship evening celebrating music, dance, and club bonding.",
-      image: "/images/Projects/club service/Garba_scene_on/IMG-20261016-WA0085.jpg",
-      images: [
-        "/images/Projects/club service/Garba_scene_on/IMG-20261016-WA0085.jpg",
-        "/images/Projects/club service/Garba_scene_on/IMG-20261016-WA0094.jpg",
-        "/images/Projects/club service/Garba_scene_on/IMG-20261016-WA0097.jpg",
-      ],
-      isPlaceholder: false,
-    },
-    {
-      title: "The Nights of Fright",
-      category: "CLUB SERVICE",
-      month: "Dec 2026",
-      description:
-        "Themed fellowship night filled with games, costumes, and team spirit.",
-      image: "/images/Projects/club service/the_nights_of_fright/Img_2026_12_10_22_21_29.jpg",
-      images: ["/images/Projects/club service/the_nights_of_fright/Img_2026_12_10_22_21_29.jpg"],
-      isPlaceholder: false,
-    },
-    {
-      title: "Avenue Alley",
-      category: "SPORTS",
-      month: "Jul 2026",
-      description:
-        "Interactive sports and avenue showcase introducing members to RCTE's areas of service.",
-      image: "/images/Projects/Sports/Avenue_alley/IMG-20260711-WA0028.jpg",
-      images: [
-        "/images/Projects/Sports/Avenue_alley/IMG-20260711-WA0028.jpg",
-        "/images/Projects/Sports/Avenue_alley/IMG-20260711-WA0031.jpg",
-        "/images/Projects/Sports/Avenue_alley/IMG-20260711-WA0040.jpg",
-        "/images/Projects/Sports/Avenue_alley/IMG-20260711-WA0062.jpg",
-      ],
-      isPlaceholder: false,
-    },
-    {
-      title: "Lights of Game On",
-      category: "SPORTS",
-      month: "Oct 2026",
-      description:
-        "Night sports and fellowship event uniting members through friendly competition.",
-      image: "/images/Projects/lights of game on/IMG-20261004-WA0003.jpg",
-      images: ["/images/Projects/lights of game on/IMG-20261004-WA0003.jpg"],
-      isPlaceholder: false,
-    },
-    {
-      title: "Paws Memory",
-      category: "INTERNATIONAL SERVICE",
-      month: "RY 2026–27",
-      description:
-        "International service and animal welfare initiative captured with club members.",
-      image: "/images/Projects/International service/Paws_memory/Photo from Swastik Thanekar.jpg",
-      images: [
-        "/images/Projects/International service/Paws_memory/Photo from Swastik Thanekar.jpg",
-        "/images/Projects/International service/Paws_memory/Photo from Swastik Thanekar (1).jpg",
-        "/images/Projects/International service/Paws_memory/Photo from Swastik Thanekar (2).jpg",
-        "/images/Projects/International service/Paws_memory/Photo from Swastik Thanekar (3).jpg",
-      ],
-      isPlaceholder: false,
-    },
-    {
-      title: "Khao Khain",
-      category: "INTERNATIONAL SERVICE",
-      month: "RY 2026–27",
-      description:
-        "International cultural food and fellowship gathering bringing Rotaractors together.",
-      image: "/images/Projects/International service/khao_khain/IMG_0057.JPG",
-      images: ["/images/Projects/International service/khao_khain/IMG_0057.JPG"],
-      isPlaceholder: false,
-    },
-    {
-      title: "Lost Files",
-      category: "SOCIAL MEDIA",
-      month: "RY 2026–27",
-      description:
-        "Candid moments and behind-the-scenes club memories curated by Social Media.",
-      image: "/images/Projects/social media/Lost_files/IMG_1296.JPG",
-      images: [
-        "/images/Projects/social media/Lost_files/IMG_1296.JPG",
-        "/images/Projects/social media/Lost_files/IMG_1319.JPG",
-        "/images/Projects/social media/Lost_files/IMG_1332.JPG",
-      ],
-      isPlaceholder: false,
-    },
-  ] as Project[],
+  projects: projectsData.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    category: p.category.toUpperCase(),
+    month: p.date,
+    description: p.shortDescription,
+    image: p.coverImage,
+    images: p.galleryImages,
+    isPlaceholder: false,
+  })) as Project[],
 
   team: [
     {
