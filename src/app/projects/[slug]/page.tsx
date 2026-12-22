@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getPublishedProjectBySlug, getPublishedProjects } from '@/lib/cmsStore';
+import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
 import ProjectDetailClient from '@/components/projects/ProjectDetailClient';
 
 export const dynamic = 'force-dynamic';
@@ -9,12 +10,21 @@ export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const project = await getPublishedProjectBySlug(params.slug);
   if (!project) {
-    return { title: 'Project Not Found — RCTE' };
+    return buildPageMetadata({
+      title: 'Project Not Found',
+      description: 'The requested Rotaract Club of Thane East project could not be found.',
+      path: `/projects/${params.slug}`,
+      noIndex: true,
+    });
   }
-  return {
-    title: `${project.title} — Rotaract Club of Thane East`,
+
+  return buildPageMetadata({
+    title: `${project.title} — ${project.category}`,
     description: project.shortDescription,
-  };
+    path: `/projects/${project.slug}`,
+    image: project.coverImage,
+    keywords: [project.title, project.category, project.year, project.location || 'Thane'],
+  });
 }
 
 export default async function ProjectDetailPage({ params }: { params: { slug: string } }) {
@@ -36,12 +46,24 @@ export default async function ProjectDetailPage({ params }: { params: { slug: st
   );
   const relatedProjects = [...sameCategory, ...others].slice(0, 3);
 
+  const crumbsLd = breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Projects', path: '/projects' },
+    { name: project.title, path: `/projects/${project.slug}` },
+  ]);
+
   return (
-    <ProjectDetailClient
-      project={project}
-      relatedProjects={relatedProjects}
-      prevProject={prevProject}
-      nextProject={nextProject}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbsLd) }}
+      />
+      <ProjectDetailClient
+        project={project}
+        relatedProjects={relatedProjects}
+        prevProject={prevProject}
+        nextProject={nextProject}
+      />
+    </>
   );
 }
