@@ -5,13 +5,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import type { ProjectItem } from '@/data/projectsData';
+import type { CmsProject } from '@/lib/cmsTypes';
 
 type Props = {
-  project: ProjectItem;
-  relatedProjects: ProjectItem[];
-  prevProject: ProjectItem;
-  nextProject: ProjectItem;
+  project: CmsProject;
+  relatedProjects: CmsProject[];
+  prevProject: CmsProject;
+  nextProject: CmsProject;
 };
 
 export default function ProjectDetailClient({
@@ -23,13 +23,22 @@ export default function ProjectDetailClient({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
 
-  const totalImages = project.galleryImages.length;
+  const galleryPhotos =
+    project.galleryImages.length > 0
+      ? project.galleryImages
+      : project.coverImage
+        ? [{ url: project.coverImage, caption: '' }]
+        : [];
+
+  const totalImages = galleryPhotos.length;
 
   const goPrev = useCallback(() => {
+    if (totalImages === 0) return;
     setLightboxIndex((prev) => (prev === null ? null : (prev - 1 + totalImages) % totalImages));
   }, [totalImages]);
 
   const goNext = useCallback(() => {
+    if (totalImages === 0) return;
     setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % totalImages));
   }, [totalImages]);
 
@@ -48,14 +57,20 @@ export default function ProjectDetailClient({
     { label: 'Category', value: project.category },
     { label: 'Date', value: project.date },
     ...(project.location ? [{ label: 'Location', value: project.location }] : []),
+    ...(project.mode ? [{ label: 'Mode', value: project.mode }] : []),
     { label: 'Rotary Year', value: project.year },
-    ...(project.team ? [{ label: 'Organising Team', value: project.team }] : []),
+    ...(project.organisingTeam ? [{ label: 'Organising Team', value: project.organisingTeam }] : []),
   ];
 
+  const extended = project as CmsProject & {
+    participants?: string;
+    beneficiaries?: string;
+    impact?: string;
+  };
   const impactItems = [
-    ...(project.participants ? [{ label: 'Participants', value: project.participants }] : []),
-    ...(project.beneficiaries ? [{ label: 'Beneficiaries', value: project.beneficiaries }] : []),
-    ...(project.impact ? [{ label: 'Community Impact', value: project.impact }] : []),
+    ...(extended.participants ? [{ label: 'Participants', value: extended.participants }] : []),
+    ...(extended.beneficiaries ? [{ label: 'Beneficiaries', value: extended.beneficiaries }] : []),
+    ...(extended.impact ? [{ label: 'Community Impact', value: extended.impact }] : []),
   ];
 
   return (
@@ -131,6 +146,13 @@ export default function ProjectDetailClient({
                 <p className="text-secondaryText text-base leading-relaxed">{project.objective}</p>
               </div>
             )}
+
+            {project.outcomes && (
+              <div className="space-y-2 pt-4 border-t border-subtle">
+                <h3 className="font-semibold text-xl text-primaryText">Outcomes</h3>
+                <p className="text-secondaryText text-base leading-relaxed">{project.outcomes}</p>
+              </div>
+            )}
           </div>
 
           {/* C. Project Information Panel */}
@@ -189,9 +211,9 @@ export default function ProjectDetailClient({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {project.galleryImages.map((imgSrc, idx) => (
+            {galleryPhotos.map((photo, idx) => (
               <motion.button
-                key={imgSrc}
+                key={`${photo.url}-${idx}`}
                 type="button"
                 onClick={() => setLightboxIndex(idx)}
                 initial={{ opacity: 0, y: 18 }}
@@ -205,12 +227,17 @@ export default function ProjectDetailClient({
                 }`}
               >
                 <Image
-                  src={imgSrc}
-                  alt={`${project.title} — Photo ${idx + 1}`}
+                  src={photo.url}
+                  alt={photo.caption || `${project.title} — Photo ${idx + 1}`}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                 />
+                {photo.caption && (
+                  <span className="absolute inset-x-0 bottom-0 px-4 py-2.5 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-xs text-white/90 line-clamp-2">
+                    {photo.caption}
+                  </span>
+                )}
               </motion.button>
             ))}
           </div>
@@ -344,21 +371,26 @@ export default function ProjectDetailClient({
 
               {/* Image */}
               <motion.div
-                key={project.galleryImages[lightboxIndex]}
+                key={galleryPhotos[lightboxIndex]?.url}
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.22 }}
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-full max-w-5xl h-[78vh]"
+                className="relative w-full max-w-5xl h-[78vh] flex flex-col items-center justify-center"
               >
                 <Image
-                  src={project.galleryImages[lightboxIndex]}
-                  alt={`${project.title} — Photo ${lightboxIndex + 1}`}
+                  src={galleryPhotos[lightboxIndex]?.url || ''}
+                  alt={galleryPhotos[lightboxIndex]?.caption || `${project.title} — Photo ${lightboxIndex + 1}`}
                   fill
                   sizes="95vw"
                   className="object-contain"
                 />
+                {galleryPhotos[lightboxIndex]?.caption && (
+                  <p className="absolute bottom-2 inset-x-4 text-center text-xs sm:text-sm text-white/90 bg-black/60 backdrop-blur-sm px-4 py-2 rounded-xl max-w-2xl mx-auto">
+                    {galleryPhotos[lightboxIndex].caption}
+                  </p>
+                )}
               </motion.div>
 
               {/* Next */}

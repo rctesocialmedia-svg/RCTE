@@ -1,15 +1,13 @@
 // src/app/projects/[slug]/page.tsx
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getProjectBySlug, getRelatedProjects, projectsData } from '@/data/projectsData';
+import { getPublishedProjectBySlug, getPublishedProjects } from '@/lib/cmsStore';
 import ProjectDetailClient from '@/components/projects/ProjectDetailClient';
 
-export function generateStaticParams() {
-  return projectsData.map((project) => ({ slug: project.slug }));
-}
+export const dynamic = 'force-dynamic';
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const project = getProjectBySlug(params.slug);
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const project = await getPublishedProjectBySlug(params.slug);
   if (!project) {
     return { title: 'Project Not Found — RCTE' };
   }
@@ -19,16 +17,24 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function ProjectDetailPage({ params }: { params: { slug: string } }) {
-  const index = projectsData.findIndex((p) => p.slug === params.slug);
+export default async function ProjectDetailPage({ params }: { params: { slug: string } }) {
+  const allProjects = await getPublishedProjects();
+  const index = allProjects.findIndex((p) => p.slug === params.slug);
   if (index === -1) {
     notFound();
   }
 
-  const project = projectsData[index];
-  const prevProject = projectsData[(index - 1 + projectsData.length) % projectsData.length];
-  const nextProject = projectsData[(index + 1) % projectsData.length];
-  const relatedProjects = getRelatedProjects(project, 3);
+  const project = allProjects[index];
+  const prevProject = allProjects[(index - 1 + allProjects.length) % allProjects.length];
+  const nextProject = allProjects[(index + 1) % allProjects.length];
+
+  const sameCategory = allProjects.filter(
+    (p) => p.slug !== project.slug && p.category === project.category
+  );
+  const others = allProjects.filter(
+    (p) => p.slug !== project.slug && p.category !== project.category
+  );
+  const relatedProjects = [...sameCategory, ...others].slice(0, 3);
 
   return (
     <ProjectDetailClient

@@ -1,12 +1,15 @@
 // src/app/page.tsx
 "use client";
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Calendar, Instagram } from 'lucide-react';
 import { clubData } from '@/data/clubData';
+import type { CmsEvent, CmsProject } from '@/lib/cmsTypes';
 import MarqueeTicker from '@/components/MarqueeTicker';
 import EditorialPlaceholder from '@/components/EditorialPlaceholder';
+import MomentsGallery from '@/components/home/MomentsGallery';
 
 const avenues = [
   {
@@ -40,8 +43,86 @@ const fadeUp = {
 
 export default function Home() {
   const { theme, metrics, projects, team, events, gallery } = clubData;
-  const [leadProject, ...restProjects] = projects;
+  const [cmsProjects, setCmsProjects] = useState<CmsProject[] | null>(null);
+  const [cmsEvents, setCmsEvents] = useState<CmsEvent[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/cms/projects')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && Array.isArray(data?.projects)) {
+          setCmsProjects(data.projects);
+        }
+      })
+      .catch(() => {});
+    fetch('/api/cms/events')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && Array.isArray(data?.events)) {
+          setCmsEvents(data.events);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayProjects = cmsProjects
+    ? cmsProjects.map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        category: p.category,
+        month: p.date,
+        description: p.shortDescription,
+        image: p.coverImage,
+        isPlaceholder: false,
+      }))
+    : projects;
+
+  const homepageMarked = cmsProjects
+    ? cmsProjects.filter((p) => Boolean(p.showOnHomepage))
+    : [];
+
+  const sortedCmsProjects = cmsProjects
+    ? [...cmsProjects].sort((a, b) => {
+        if (homepageMarked.length > 0) {
+          return (
+            Number(Boolean(b.showOnHomepage)) - Number(Boolean(a.showOnHomepage)) ||
+            Number(b.featured) - Number(a.featured)
+          );
+        }
+        return Number(b.featured) - Number(a.featured);
+      })
+    : null;
+
+  const orderedDisplayProjects = sortedCmsProjects
+    ? sortedCmsProjects.map((p) => ({
+        slug: p.slug,
+        title: p.title,
+        category: p.category,
+        month: p.date,
+        description: p.shortDescription,
+        image: p.coverImage,
+        isPlaceholder: false,
+      }))
+    : displayProjects;
+
+  const [leadProject, ...restProjects] = orderedDisplayProjects;
   const secondaryProjects = restProjects.slice(0, 2);
+
+  const displayEvents = cmsEvents
+    ? cmsEvents
+        .filter((e) => e.eventStatus !== 'Completed')
+        .map((e) => ({
+          date: e.eventDate,
+          displayDate: e.displayDate,
+          title: e.title,
+          description: e.shortDescription,
+          isPlaceholder: false,
+        }))
+    : events;
 
   return (
     <main className="flex flex-col">
@@ -280,8 +361,8 @@ export default function Home() {
       </section>
 
       {/* 4. PROJECTS — FEATURED SPOTLIGHT + SECONDARY RAIL */}
-      <section id="projects" className="max-w-7xl w-full mx-auto px-6 sm:px-8 py-20 lg:py-28">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+      <section id="projects" className="max-w-7xl w-full mx-auto px-6 sm:px-8 py-16 lg:py-24 scroll-mt-28">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-primaryAccent">
               Projects
@@ -292,82 +373,106 @@ export default function Home() {
           </div>
           <Link
             href="/projects"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-subtle bg-cardSurface text-primaryText text-sm font-medium hover:border-primaryAccent hover:text-primaryAccent transition-colors w-fit"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-subtle bg-cardSurface text-primaryText text-sm font-medium hover:border-primaryAccent hover:text-primaryAccent transition-colors w-fit shrink-0"
           >
             All Projects <ArrowRight size={15} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch">
           {/* Lead Spotlight Project */}
           {leadProject && (
             <motion.article
-              className="lg:col-span-7 group rounded-3xl border border-subtle bg-cardSurface overflow-hidden flex flex-col"
+              className="lg:col-span-7 group rounded-2xl border border-subtle bg-cardSurface overflow-hidden flex flex-col transition-colors duration-300 hover:border-primaryAccent/50"
               {...fadeUp}
             >
-              <EditorialPlaceholder
-                src={leadProject.image}
-                alt={leadProject.title}
-                label={`${leadProject.title} · Photo Pending`}
-                aspectClass="aspect-[16/10]"
-              />
-              <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-primaryAccent">
-                      Featured · {leadProject.category}
-                    </span>
-                    <span className="font-mono text-[11px] px-3 py-1 rounded-full border border-subtle text-secondaryText">
-                      {leadProject.month}
-                    </span>
-                  </div>
-                  <h3 className="font-display font-bold text-2xl sm:text-3xl text-primaryText group-hover:text-primaryAccent transition-colors">
-                    {leadProject.title}
-                  </h3>
-                  <p className="text-secondaryText text-sm sm:text-base mt-3 leading-relaxed">
-                    {leadProject.description}
-                  </p>
+              <Link
+                href={`/projects/${leadProject.slug}`}
+                className="block relative overflow-hidden bg-secondarySurface lg:flex-1 lg:min-h-[380px]"
+              >
+                <EditorialPlaceholder
+                  src={leadProject.image}
+                  alt={leadProject.title}
+                  label={`${leadProject.title} · Photo Pending`}
+                  aspectClass="aspect-[16/10] lg:aspect-auto lg:h-full"
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  imgClassName="object-center"
+                />
+              </Link>
+              <div className="p-6 sm:p-7 shrink-0 flex flex-col">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-primaryAccent">
+                    Featured · {leadProject.category}
+                  </span>
+                  <span className="font-mono text-[11px] px-3 py-1 rounded-full border border-subtle text-secondaryText shrink-0">
+                    {leadProject.month}
+                  </span>
                 </div>
-                <Link
-                  href={`/projects/${leadProject.slug}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primaryAccent hover:underline underline-offset-4 w-fit pt-2"
-                >
-                  View project <ArrowUpRight size={15} />
-                </Link>
+                <h3 className="font-display font-bold text-2xl sm:text-3xl text-primaryText leading-snug break-words group-hover:text-primaryAccent transition-colors mb-2.5">
+                  <Link href={`/projects/${leadProject.slug}`}>{leadProject.title}</Link>
+                </h3>
+                <p className="text-secondaryText text-sm sm:text-base leading-relaxed line-clamp-4 mb-5">
+                  {leadProject.description}
+                </p>
+                <div className="mt-auto pt-4 border-t border-subtle flex items-center justify-between">
+                  <Link
+                    href={`/projects/${leadProject.slug}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-primaryAccent hover:underline underline-offset-4 w-fit"
+                  >
+                    View project <ArrowUpRight size={15} />
+                  </Link>
+                </div>
               </div>
             </motion.article>
           )}
 
           {/* Stacked Secondary Projects */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
+          <div className="lg:col-span-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6">
             {secondaryProjects.map((p, i) => (
               <motion.article
                 key={p.title}
-                className="group rounded-3xl border border-subtle bg-cardSurface overflow-hidden flex-1 flex flex-col justify-between"
+                className="group rounded-2xl border border-subtle bg-cardSurface overflow-hidden flex flex-col transition-colors duration-300 hover:border-primaryAccent/50"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.45, delay: i * 0.1 }}
               >
-                <EditorialPlaceholder
-                  src={p.image}
-                  alt={p.title}
-                  label={p.isPlaceholder ? 'Project Slot Placeholder' : 'Photo Pending'}
-                  aspectClass="aspect-[16/7]"
-                />
-                <div className="p-6">
+                <Link
+                  href={`/projects/${p.slug}`}
+                  className="block relative overflow-hidden bg-secondarySurface shrink-0"
+                >
+                  <EditorialPlaceholder
+                    src={p.image}
+                    alt={p.title}
+                    label={p.isPlaceholder ? 'Project Slot Placeholder' : 'Photo Pending'}
+                    aspectClass="aspect-[16/9]"
+                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 38vw"
+                    imgClassName="object-center"
+                  />
+                </Link>
+                <div className="p-5 sm:p-6 flex-1 flex flex-col">
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-primaryAccent">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-primaryAccent truncate">
                       {p.category}
                     </span>
-                    <span className="font-mono text-[11px] text-secondaryText">{p.month}</span>
+                    <span className="font-mono text-[11px] text-secondaryText shrink-0">
+                      {p.month}
+                    </span>
                   </div>
-                  <h3 className="font-display font-bold text-lg text-primaryText">
-                    {p.title}
+                  <h3 className="font-display font-bold text-lg sm:text-xl text-primaryText leading-snug break-words group-hover:text-primaryAccent transition-colors mb-2">
+                    <Link href={`/projects/${p.slug}`}>{p.title}</Link>
                   </h3>
-                  <p className="text-secondaryText text-sm mt-1.5 leading-relaxed">
+                  <p className="text-secondaryText text-sm leading-relaxed line-clamp-2 mb-4">
                     {p.description}
                   </p>
+                  <div className="mt-auto pt-3 border-t border-subtle flex items-center justify-between">
+                    <Link
+                      href={`/projects/${p.slug}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primaryAccent hover:underline underline-offset-4"
+                    >
+                      View project <ArrowUpRight size={14} />
+                    </Link>
+                  </div>
                 </div>
               </motion.article>
             ))}
@@ -452,7 +557,7 @@ export default function Home() {
           </motion.div>
 
           <div className="lg:col-span-7 space-y-4">
-            {events.slice(0, 4).map((ev, i) => (
+            {displayEvents.slice(0, 4).map((ev, i) => (
               <motion.div
                 key={ev.title}
                 className="rounded-2xl border border-subtle bg-cardSurface p-6 flex flex-col sm:flex-row sm:items-center gap-5"
@@ -486,62 +591,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. GALLERY — ASYMMETRIC PHOTO COLLAGE */}
-      <section className="border-t border-subtle bg-primarySurface/40">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 py-20 lg:py-28">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
-            <div>
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-primaryAccent">
-                Gallery
-              </span>
-              <h2 className="font-display font-bold text-3xl sm:text-4xl text-primaryText mt-2">
-                Moments in focus.
-              </h2>
-            </div>
-            <Link
-              href="/gallery"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-subtle bg-cardSurface text-primaryText text-sm font-medium hover:border-primaryAccent hover:text-primaryAccent transition-colors w-fit"
-            >
-              Open Gallery <ArrowRight size={15} />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-            {gallery[0] && (
-              <motion.div
-                className="md:col-span-7 group rounded-3xl border border-subtle bg-cardSurface overflow-hidden"
-                {...fadeUp}
-              >
-                <EditorialPlaceholder
-                  src={gallery[0].src}
-                  alt={gallery[0].alt}
-                  label={gallery[0].alt}
-                  aspectClass="aspect-[16/11]"
-                />
-              </motion.div>
-            )}
-            <div className="md:col-span-5 grid grid-cols-1 gap-6">
-              {gallery.slice(1, 3).map((item, idx) => (
-                <motion.div
-                  key={item.alt}
-                  className="group rounded-3xl border border-subtle bg-cardSurface overflow-hidden"
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.45, delay: idx * 0.1 }}
-                >
-                  <EditorialPlaceholder
-                    src={item.src}
-                    alt={item.alt}
-                    label={item.alt}
-                    aspectClass="aspect-[16/7]"
-                  />
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 7. GALLERY — CURATED EDITORIAL PHOTO COLLECTION */}
+      <MomentsGallery cmsProjects={cmsProjects} fallbackGallery={gallery} />
 
       {/* 8. JOIN ROTARACT — MEMBERSHIP CTA + INSTAGRAM */}
       <section className="max-w-7xl w-full mx-auto px-6 sm:px-8 py-20 lg:py-28">

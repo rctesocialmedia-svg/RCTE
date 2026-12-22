@@ -53,33 +53,33 @@ export default function Navbar() {
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-6 z-50 px-4 sm:px-6 mt-6 pointer-events-none">
+    <header className="sticky top-5 z-50 px-4 sm:px-6 mt-5 pointer-events-none">
       <div className="w-full max-w-[1320px] mx-auto pointer-events-auto">
         {/* Desktop & Tablet: 76px pill navbar */}
         <nav
           aria-label="Main navigation"
-          className="hidden md:flex items-center justify-between h-[76px] rounded-full border backdrop-blur-md px-7 lg:px-8 transition-colors duration-200"
+          className="hidden md:flex items-center justify-between h-[76px] rounded-full border backdrop-blur-md md:px-5 lg:px-8 transition-colors duration-200"
           style={{
             backgroundColor: 'var(--nav-surface)',
             borderColor: 'var(--nav-border)',
           }}
         >
           {/* LEFT – Official Club Logo */}
-          <div className="lg:w-[130px] shrink-0 flex items-center justify-start">
+          <div className="md:w-[106px] lg:w-[130px] shrink-0 flex items-center justify-start">
             <Link href="/" className="flex items-center no-underline shrink-0">
-              <OfficialClubLogo className="w-[105px] lg:w-[116px] max-h-[46px]" />
+              <OfficialClubLogo className="w-[98px] lg:w-[116px] max-h-[46px]" />
             </Link>
           </div>
 
           {/* CENTRE – Navigation Links + Join Us */}
-          <div className="flex items-center justify-center md:gap-4 lg:gap-7">
+          <div className="flex items-center justify-center md:gap-1.5 lg:gap-6">
             {navLinks.map((link) => {
               const active = isActive(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="no-underline rounded-full px-3 py-1.5 text-[14px] lg:text-[15px] font-medium whitespace-nowrap transition-all duration-200 hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-text-primary)]"
+                  className="no-underline rounded-full md:px-2.5 lg:px-3 py-1.5 text-[13px] lg:text-[15px] font-medium whitespace-nowrap transition-all duration-200 hover:bg-[var(--nav-hover-bg)] hover:text-[var(--nav-text-primary)]"
                   style={{
                     color: active ? 'var(--nav-accent)' : 'var(--nav-text-secondary)',
                     backgroundColor: active ? 'var(--nav-active-bg)' : undefined,
@@ -93,7 +93,7 @@ export default function Navbar() {
             {/* Join Us cyan pill button */}
             <Link
               href="/join"
-              className="no-underline px-4 lg:px-5 py-2 rounded-full text-[14px] lg:text-[15px] font-semibold whitespace-nowrap transition-all duration-200 hover:brightness-110 hover:scale-[1.03] active:scale-[0.98]"
+              className="no-underline md:px-3.5 lg:px-5 py-2 rounded-full text-[13px] lg:text-[15px] font-semibold whitespace-nowrap transition-all duration-200 hover:brightness-110 hover:scale-[1.03] active:scale-[0.98]"
               style={{
                 backgroundColor: 'var(--color-cta-accent)',
                 color: '#080D10',
@@ -104,7 +104,7 @@ export default function Navbar() {
           </div>
 
           {/* RIGHT – Circular 44x44 Theme Toggle */}
-          <div className="lg:w-[130px] shrink-0 flex items-center justify-end">
+          <div className="md:w-[56px] lg:w-[130px] shrink-0 flex items-center justify-end">
             <ThemeToggle />
           </div>
         </nav>

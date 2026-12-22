@@ -25,6 +25,11 @@ yarn-error.log*
 # local env files
 .env*.local
 
+# local cms dev storage
+/.cms-data/
+/public/uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.neon

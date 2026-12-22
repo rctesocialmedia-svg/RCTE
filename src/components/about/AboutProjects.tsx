@@ -1,20 +1,38 @@
 // src/components/about/AboutProjects.tsx
 "use client";
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { projectsData } from '@/data/projectsData';
+import type { CmsProject } from '@/lib/cmsTypes';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function AboutProjects() {
   const sectionRef = useRef<HTMLElement>(null);
+  const [cmsProjects, setCmsProjects] = useState<CmsProject[] | null>(null);
 
-  const featured = projectsData.find((p) => p.featured) ?? projectsData[0];
-  const supporting = projectsData.filter((p) => p.slug !== featured.slug).slice(0, 2);
+  useEffect(() => {
+    let active = true;
+    fetch('/api/cms/projects')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && Array.isArray(data?.projects) && data.projects.length > 0) {
+          setCmsProjects(data.projects);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const sourceList = cmsProjects ?? projectsData;
+  const featured = sourceList.find((p) => p.featured) ?? sourceList[0];
+  const supporting = sourceList.filter((p) => p.slug !== featured.slug).slice(0, 2);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,7 +73,7 @@ export default function AboutProjects() {
             href="/projects"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-subtle bg-cardSurface text-primaryText text-sm font-semibold hover:border-primaryAccent hover:text-primaryAccent transition-colors w-fit"
           >
-            All {projectsData.length} Projects <ArrowRight size={15} />
+            All {sourceList.length} Projects <ArrowRight size={15} />
           </Link>
         </div>
 

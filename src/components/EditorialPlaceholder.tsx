@@ -1,4 +1,6 @@
 // src/components/EditorialPlaceholder.tsx
+"use client";
+import { useState } from 'react';
 import Image from 'next/image';
 import { Camera } from 'lucide-react';
 
@@ -9,6 +11,8 @@ type EditorialPlaceholderProps = {
   initials?: string;
   className?: string;
   aspectClass?: string;
+  sizes?: string;
+  imgClassName?: string;
 };
 
 /**
@@ -23,16 +27,21 @@ export default function EditorialPlaceholder({
   initials,
   className = '',
   aspectClass = 'aspect-[16/10]',
+  sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw',
+  imgClassName = 'object-top',
 }: EditorialPlaceholderProps) {
-  if (src) {
+  const [imgError, setImgError] = useState(false);
+
+  if (src && !imgError) {
     return (
       <div className={`relative overflow-hidden bg-secondarySurface ${aspectClass} ${className}`}>
         <Image
           src={src}
           alt={alt}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+          sizes={sizes}
+          onError={() => setImgError(true)}
+          className={`object-cover ${imgClassName} transition-transform duration-500 group-hover:scale-[1.03]`}
         />
       </div>
     );
