@@ -1,23 +1,27 @@
 // src/app/admin/projects/[id]/page.tsx
 "use client";
 import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import AdminShell from '@/components/admin/AdminShell';
 import ProjectEditor from '@/components/admin/ProjectEditor';
 import type { CmsProject } from '@/lib/cmsTypes';
 
-export default function AdminEditProjectPage({ params }: { params: { id: string } }) {
+export default function AdminEditProjectPage() {
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
   const [project, setProject] = useState<CmsProject | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/admin/projects/${params.id}`)
+    if (!id) return;
+    fetch(`/api/admin/projects/${id}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         setProject(data?.project ?? null);
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [params.id]);
+  }, [id]);
 
   return (
     <AdminShell

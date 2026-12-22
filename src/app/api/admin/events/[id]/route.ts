@@ -14,12 +14,13 @@ const ALLOWED_PUBLISH = new Set<ProjectStatus>(['draft', 'published']);
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireFullAdminSession();
   if (!auth.ok) return auth.response;
 
   try {
+    const { id } = await params;
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') {
       return NextResponse.json({ status: 'error', error: 'Invalid payload.' }, { status: 400 });
@@ -62,7 +63,7 @@ export async function PATCH(
       patch.publishStatus = body.publishStatus;
     }
 
-    const updated = await updateEventAdmin(params.id, patch);
+    const updated = await updateEventAdmin(id, patch);
     if (!updated) {
       return NextResponse.json({ status: 'error', error: 'Event not found.' }, { status: 404 });
     }
@@ -78,13 +79,14 @@ export async function PATCH(
 
 export async function POST(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireFullAdminSession();
   if (!auth.ok) return auth.response;
 
   try {
-    const project = await convertEventToProjectAdmin(params.id);
+    const { id } = await params;
+    const project = await convertEventToProjectAdmin(id);
     if (!project) {
       return NextResponse.json({ status: 'error', error: 'Event not found.' }, { status: 404 });
     }
@@ -100,13 +102,14 @@ export async function POST(
 
 export async function DELETE(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireFullAdminSession();
   if (!auth.ok) return auth.response;
 
   try {
-    const deleted = await deleteEventAdmin(params.id);
+    const { id } = await params;
+    const deleted = await deleteEventAdmin(id);
     if (!deleted) {
       return NextResponse.json({ status: 'error', error: 'Event not found.' }, { status: 404 });
     }

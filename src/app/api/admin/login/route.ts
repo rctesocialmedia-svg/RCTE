@@ -9,7 +9,7 @@ import { authenticateAdmin, getAdminByIdSafe } from '@/lib/cmsStore';
 import { checkRateLimit, getClientIp, isValidEmail, sanitizeText } from '@/lib/formSecurity';
 
 export async function GET() {
-  const session = getAdminSessionFromCookies();
+  const session = await getAdminSessionFromCookies();
   if (!session) {
     return NextResponse.json({ authenticated: false }, { status: 401 });
   }

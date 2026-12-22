@@ -4,7 +4,7 @@ import { ADMIN_SESSION_COOKIE, getAdminSessionFromCookies } from '@/lib/adminAut
 import { revokeAdminSessions } from '@/lib/cmsStore';
 
 export async function POST() {
-  const session = getAdminSessionFromCookies();
+  const session = await getAdminSessionFromCookies();
   if (session?.adminId) {
     await revokeAdminSessions(session.adminId).catch(() => undefined);
   }

@@ -16,12 +16,13 @@ const ALLOWED_STATUS = new Set<ProjectStatus>(['draft', 'pending_approval', 'pub
 
 export async function GET(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
   if (!auth.ok) return auth.response;
 
-  const project = await getProjectByIdAdmin(params.id);
+  const { id } = await params;
+  const project = await getProjectByIdAdmin(id);
   if (!project) {
     return NextResponse.json({ status: 'error', error: 'Project not found.' }, { status: 404 });
   }
@@ -44,13 +45,14 @@ export async function GET(
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
   if (!auth.ok) return auth.response;
 
   try {
-    const existing = await getProjectByIdAdmin(params.id);
+    const { id } = await params;
+    const existing = await getProjectByIdAdmin(id);
     if (!existing) {
       return NextResponse.json({ status: 'error', error: 'Project not found.' }, { status: 404 });
     }
@@ -144,7 +146,7 @@ export async function PATCH(
         .filter(Boolean);
     }
 
-    const updated = await updateProjectAdmin(params.id, patch);
+    const updated = await updateProjectAdmin(id, patch);
     if (!updated) {
       return NextResponse.json({ status: 'error', error: 'Project not found.' }, { status: 404 });
     }
@@ -160,13 +162,14 @@ export async function PATCH(
 
 export async function DELETE(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
   if (!auth.ok) return auth.response;
 
   try {
-    const existing = await getProjectByIdAdmin(params.id);
+    const { id } = await params;
+    const existing = await getProjectByIdAdmin(id);
     if (!existing) {
       return NextResponse.json({ status: 'error', error: 'Project not found.' }, { status: 404 });
     }
@@ -180,7 +183,7 @@ export async function DELETE(
       }
     }
 
-    await deleteProjectAdmin(params.id);
+    await deleteProjectAdmin(id);
     return NextResponse.json({ status: 'ok' });
   } catch (err) {
     console.error('[API /admin/projects/[id] DELETE] Error:', err);

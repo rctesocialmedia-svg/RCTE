@@ -7,17 +7,18 @@ import { deleteStoredImage } from '@/lib/mediaStorage';
 
 export async function DELETE(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminSession();
   if (!auth.ok) return auth.response;
 
   try {
+    const { id } = await params;
     const urlObj = new URL(request.url);
     const force = urlObj.searchParams.get('force') === 'true';
 
     const mediaList = await listMediaWithUsageAdmin();
-    const target = mediaList.find((m) => m.id === params.id);
+    const target = mediaList.find((m) => m.id === id);
     if (!target) {
       return NextResponse.json({ status: 'error', error: 'Media item not found.' }, { status: 404 });
     }
@@ -46,7 +47,7 @@ export async function DELETE(
       );
     }
 
-    const res = await deleteMediaAdmin(params.id);
+    const res = await deleteMediaAdmin(id);
     if (res.deleted && res.url) {
       await deleteStoredImage(res.url).catch(() => undefined);
     }

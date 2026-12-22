@@ -11,7 +11,7 @@ export async function requireAdminSession(): Promise<
   | { ok: true; session: AdminSessionPayload }
   | { ok: false; response: NextResponse }
 > {
-  const session = getAdminSessionFromCookies();
+  const session = await getAdminSessionFromCookies();
   if (!session) {
     return {
       ok: false,

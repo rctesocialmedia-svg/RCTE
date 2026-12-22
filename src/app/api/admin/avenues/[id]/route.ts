@@ -6,12 +6,13 @@ import { sanitizeText } from '@/lib/formSecurity';
 
 export async function PATCH(
   request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireFullAdminSession();
   if (!auth.ok) return auth.response;
 
   try {
+    const { id } = await params;
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') {
       return NextResponse.json({ status: 'error', error: 'Invalid payload.' }, { status: 400 });
@@ -50,7 +51,7 @@ export async function PATCH(
       patch.isActive = Boolean(body.isActive);
     }
 
-    const updated = await updateAvenueAdmin(params.id, patch);
+    const updated = await updateAvenueAdmin(id, patch);
     if (!updated) {
       return NextResponse.json({ status: 'error', error: 'Avenue not found.' }, { status: 404 });
     }
@@ -65,13 +66,14 @@ export async function PATCH(
 
 export async function DELETE(
   _request: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireFullAdminSession();
   if (!auth.ok) return auth.response;
 
   try {
-    const result = await deleteAvenueAdmin(params.id);
+    const { id } = await params;
+    const result = await deleteAvenueAdmin(id);
     if (!result.ok) {
       if (result.reason === 'in_use') {
         return NextResponse.json(

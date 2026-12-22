@@ -7,13 +7,18 @@ import ProjectDetailClient from '@/components/projects/ProjectDetailClient';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const project = await getPublishedProjectBySlug(params.slug);
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = await getPublishedProjectBySlug(slug);
   if (!project) {
     return buildPageMetadata({
       title: 'Project Not Found',
       description: 'The requested Rotaract Club of Thane East project could not be found.',
-      path: `/projects/${params.slug}`,
+      path: `/projects/${slug}`,
       noIndex: true,
     });
   }
@@ -27,9 +32,14 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   });
 }
 
-export default async function ProjectDetailPage({ params }: { params: { slug: string } }) {
+export default async function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
   const allProjects = await getPublishedProjects();
-  const index = allProjects.findIndex((p) => p.slug === params.slug);
+  const index = allProjects.findIndex((p) => p.slug === slug);
   if (index === -1) {
     notFound();
   }

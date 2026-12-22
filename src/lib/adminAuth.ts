@@ -88,9 +88,9 @@ export function verifyAdminSessionToken(token: string | undefined): AdminSession
   }
 }
 
-export function getAdminSessionFromCookies(): AdminSessionPayload | null {
+export async function getAdminSessionFromCookies(): Promise<AdminSessionPayload | null> {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
     return verifyAdminSessionToken(token);
   } catch {
